@@ -1,0 +1,136 @@
+"""Read a split, fit the blend, write a submission."""
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from scipy.stats import norm, rankdata
+
+from . import schema
+from .features import build_features
+from .models import MODELS, PANEL, TRIAL_BLOCKS, WIDE
+
+TRIAL = 1
+
+
+def load_split(root, name):
+    root = Path(root)
+    split = {"base": pd.read_csv(root / f"{name}.csv", dtype={"USUBJID": str})}
+    for table in schema.TABLES:
+        split[table] = pd.read_csv(root / name / f"{table}.csv", dtype={"USUBJID": str})
+    return split
+
+
+def normal_scores(values, study):
+    """Ranks inside each study, mapped to a normal scale so that models can be averaged."""
+    values, study = np.asarray(values, float), np.asarray(study)
+    out = np.empty(len(values))
+    for k in np.unique(study):
+        m = study == k
+        out[m] = norm.ppf(rankdata(values[m]) / (m.sum() + 1))
+    return out
+
+
+class Blend:
+    """Registry model: equal average of four different rankers on the normal-score scale."""
+    weights = {"cox": 1.0, "pairs": 1.0, "rmst": 1.0, "aft": 1.0}
+    options = {}
+
+    def fit(self, F, time, event):
+        self.members = {n: MODELS[n](**self.options).fit(F, time, event) for n in self.weights}
+        return self
+
+    def risk(self, F):
+        one = np.zeros(len(F))
+        scores = [normal_scores(self.members[n].risk(F), one) for n in self.weights]
+        return np.average(scores, axis=0, weights=list(self.weights.values()))
+
+
+class TrialBlend(Blend):
+    """Trial model: the same four rankers, without columns that describe the study protocol."""
+    options = {"blocks": TRIAL_BLOCKS}
+
+
+class PanelBlend(Blend):
+    """Ridge Cox, Cox-loss boosted trees and extra trees on martingale residuals, with missing-value flags,
+    on the panel columns. Another team measured that this kind of ranking orders the public trial patients
+    better than a compact model. Equal weights: none is fitted to the leaderboard."""
+    weights = {"cox": 1.0, "cox_trees": 1.0, "residual_trees": 1.0}
+    options = {"blocks": PANEL, "flags": True}
+
+
+class CompactPanelBlend(PanelBlend):
+    """The learners of PanelBlend on the columns of TrialBlend, to tell learners and columns apart."""
+    options = {"blocks": TRIAL_BLOCKS}
+
+
+class RecipeBlend(Blend):
+    """A closer copy of the public "wide clinical panel". Its published weights come to 0.23, 0.30, 0.25 and
+    0.22 for these four members, so equal weights are nearly the same and none is taken from a public score."""
+    weights = {"recipe_cox": 1.0, "recipe_boost": 1.0, "recipe_trees": 1.0, "recipe_clinical": 1.0}
+
+
+class MixedTrialBlend:
+    """Average of two trial blends on the normal-score scale."""
+    parts = (TrialBlend, PanelBlend)
+
+    def fit(self, F, time, event):
+        self.fitted = [part().fit(F, time, event) for part in self.parts]
+        return self
+
+    def risk(self, F):
+        one = np.zeros(len(F))
+        return np.mean([normal_scores(part.risk(F), one) for part in self.fitted], axis=0)
+
+
+class ConstantRisk:
+    """The same risk for everyone, so the C-index of that study is exactly 0.5. Submitted as version 6 for
+    registry patients, to read the trial half of the score on its own. Never a final submission."""
+
+    def fit(self, F, time, event):
+        return self
+
+    def risk(self, F):
+        return np.zeros(len(F))
+
+
+class WideBlend(Blend):
+    """Submitted as version 5 for both studies: the same four rankers on about 340 columns. A hedge for
+    the second final pick, in case the hidden patients reward detailed columns more than our folds do."""
+    options = {"blocks": WIDE}
+
+
+class RmstTreesTrialBlend(TrialBlend):
+    """Submitted as version 4: only the two rankers that did best on held-out patient groups."""
+    weights = {"rmst": 1.0, "aft": 1.0}
+
+
+class DataOnlyTrialBlend(TrialBlend):
+    """Submitted as version 2."""
+    weights = {"cox": 0.7, "aft": 0.3}
+
+
+class PriorTrialBlend(TrialBlend):
+    """Submitted as version 1. The Cox model starts from published effects."""
+    weights = {"prior_cox": 0.7, "aft": 0.3}
+
+
+def predict(train, test, registry=Blend, trial=TrialBlend):
+    """Risk for every test patient. The metric scores each study on its own, so each study has
+    its own model and its own scale."""
+    F, G = build_features(train), build_features(test)
+    base = train["base"]
+    t, e = base["PROGRESSDAY"].to_numpy(), base["PROGRESS"].to_numpy()
+    is_trial = test["base"]["STUDYTYPE"].to_numpy() == TRIAL
+    risk = np.empty(len(G))
+    for mask, model in ((is_trial, trial), (~is_trial, registry)):
+        if mask.any():
+            risk[mask] = model().fit(F, t, e).risk(G[mask])
+    return pd.Series(risk, index=G.index, name="prediction")
+
+
+def write_submission(prediction, base, path):
+    ids = base["USUBJID"]
+    out = prediction.reindex(ids)
+    if not np.isfinite(out).all():
+        raise ValueError("predictions must be finite and cover every test patient")
+    pd.DataFrame({"USUBJID": ids.to_numpy(), "prediction": out.to_numpy()}).to_csv(path, index=False)

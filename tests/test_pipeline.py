@@ -1,0 +1,195 @@
+import numpy as np
+import pandas as pd
+import pytest
+
+import synth
+from pfs99.pipeline import load_split, normal_scores, predict, write_submission
+
+
+@pytest.fixture(scope="module")
+def splits():
+    return synth.make_split(n=300, seed=5), synth.make_split(n=60, seed=6, labels=False, trial_share=.4)
+
+
+def test_prediction_for_every_test_patient(splits):
+    train, test = splits
+    p = predict(train, test)
+    assert list(p.index) == list(test["base"]["USUBJID"])
+    assert np.isfinite(p).all()
+
+
+def test_each_study_is_ranked_on_its_own_scale():
+    s = normal_scores(np.array([1, 2, 3, 100, 200, 300.0]), np.array([1, 1, 1, 2, 2, 2]))
+    np.testing.assert_allclose(s[:3], s[3:])
+
+
+def test_ties_stay_tied():
+    s = normal_scores(np.array([1, 1, 2.0]), np.array([1, 1, 1]))
+    assert s[0] == s[1] < s[2]
+
+
+def test_works_on_the_six_patient_placeholder(splits):
+    test = synth.make_split(n=6, seed=8, labels=False, trial_share=.5)
+    assert np.isfinite(predict(splits[0], test)).all()
+
+
+def test_works_when_a_test_table_is_empty(splits):
+    train, test = splits
+    test = {**test, "QS1": test["QS1"].iloc[:0], "PriorMED": test["PriorMED"].iloc[:0]}
+    assert np.isfinite(predict(train, test)).all()
+
+
+def test_round_trip_through_csv_files(tmp_path, splits):
+    for name, split in zip(("train", "test"), splits):
+        (tmp_path / name).mkdir()
+        split["base"].to_csv(tmp_path / f"{name}.csv", index=False)
+        for t in split:
+            if t != "base":
+                split[t].to_csv(tmp_path / name / f"{t}.csv", index=False)
+    loaded = load_split(tmp_path, "test")
+    assert set(loaded) == set(splits[1])
+    out = tmp_path / "submission.csv"
+    p = predict(load_split(tmp_path, "train"), loaded)
+    write_submission(p, loaded["base"], out)
+    sub = pd.read_csv(out)
+    assert list(sub.columns) == ["USUBJID", "prediction"] and len(sub) == 60
+    np.testing.assert_allclose(sub["prediction"], predict(*splits), atol=1e-6)
+
+
+def test_submission_refuses_bad_values(tmp_path, splits):
+    base = splits[1]["base"]
+    bad = pd.Series(np.nan, index=base["USUBJID"])
+    with pytest.raises(ValueError, match="finite"):
+        write_submission(bad, base, tmp_path / "s.csv")
+
+
+
+def test_registry_and_trial_patients_get_different_models(splits):
+    from pfs99.pipeline import Blend
+    train, test = splits
+    both = predict(train, test)
+    same = predict(train, test, trial=Blend)
+    trial = test["base"]["STUDYTYPE"].to_numpy() == 1
+    np.testing.assert_array_equal(both[~trial], same[~trial])
+    assert np.abs(both[trial] - same[trial]).max() > 0.01
+
+
+def test_trial_model_ignores_published_effects(splits, monkeypatch):
+    from pfs99 import models
+    from pfs99.pipeline import PriorTrialBlend
+    train, test = splits
+    trial = test["base"]["STUDYTYPE"].to_numpy() == 1
+    main, prior = predict(train, test), predict(train, test, trial=PriorTrialBlend)
+    np.testing.assert_array_equal(main[~trial], prior[~trial])
+    assert np.abs(main[trial] - prior[trial]).max() > 0.01
+    monkeypatch.setattr(models, "PRIORS", {k: (3.0, 0.01) for k in models.PRIORS})
+    np.testing.assert_array_equal(predict(train, test), main)
+    assert np.abs(predict(train, test, trial=PriorTrialBlend)[trial] - prior[trial]).max() > 0.01
+
+
+def test_trial_model_uses_all_four_rankers_without_protocol_columns():
+    from pfs99.models import TRIAL_BLOCKS
+    from pfs99.pipeline import Blend, TrialBlend
+    assert TrialBlend.weights == Blend.weights
+    assert TrialBlend.options == {"blocks": TRIAL_BLOCKS}
+
+
+def test_rmst_trees_blend_averages_only_those_two_for_trial_patients(splits):
+    from pfs99.features import build_features
+    from pfs99.models import MODELS, TRIAL_BLOCKS
+    from pfs99.pipeline import RmstTreesTrialBlend
+    train, test = splits
+    trial = test["base"]["STUDYTYPE"].to_numpy() == 1
+    got = predict(train, test, trial=RmstTreesTrialBlend)
+    np.testing.assert_array_equal(got[~trial], predict(train, test)[~trial])
+    F, G = build_features(train), build_features(test)[trial]
+    t, e = train["base"]["PROGRESSDAY"].to_numpy(), train["base"]["PROGRESS"].to_numpy()
+    two = [normal_scores(MODELS[m](blocks=TRIAL_BLOCKS).fit(F, t, e).risk(G), np.zeros(len(G)))
+           for m in ("rmst", "aft")]
+    np.testing.assert_allclose(got[trial], np.mean(two, axis=0))
+
+
+def test_wide_blend_is_the_four_rankers_on_every_column_group_except_visit_counts(splits):
+    from pfs99.features import build_features
+    from pfs99.models import CORE, MODELS, WIDE
+    from pfs99.pipeline import WideBlend
+    assert set(WIDE) == set(CORE) | {"sparse", "vitals", "ecg", "qol"}
+    train, test = splits
+    trial = test["base"]["STUDYTYPE"].to_numpy() == 1
+    got = predict(train, test, registry=WideBlend, trial=WideBlend)
+    F, G = build_features(train), build_features(test)
+    t, e = train["base"]["PROGRESSDAY"].to_numpy(), train["base"]["PROGRESS"].to_numpy()
+    for study in (trial, ~trial):
+        four = [normal_scores(MODELS[m](blocks=WIDE).fit(F, t, e).risk(G[study]), np.zeros(study.sum()))
+                for m in ("cox", "pairs", "rmst", "aft")]
+        np.testing.assert_allclose(got[study], np.mean(four, axis=0))
+
+
+def test_wide_blend_reacts_to_a_questionnaire_column_that_the_default_blend_ignores(splits):
+    from pfs99.features import block, build_features
+    from pfs99.pipeline import Blend, WideBlend
+    train, test = splits
+    F, G = build_features(train), build_features(test)
+    t, e = train["base"]["PROGRESSDAY"].to_numpy(), train["base"]["PROGRESS"].to_numpy()
+    column = next(c for c in G if block(c) == "qol")
+    changed = G.copy()
+    changed[column] = np.where(np.arange(len(G)) % 2, F[column].max(), F[column].min())
+    plain, wide = Blend().fit(F, t, e), WideBlend().fit(F, t, e)
+    np.testing.assert_array_equal(plain.risk(G), plain.risk(changed))
+    assert np.abs(wide.risk(G) - wide.risk(changed)).max() > 0.01
+
+
+def test_constant_registry_model_ties_registry_patients_and_leaves_the_trial_ranking_alone(splits):
+    from pfs99.pipeline import ConstantRisk
+    train, test = splits
+    trial = test["base"]["STUDYTYPE"].to_numpy() == 1
+    probe, main = predict(train, test, registry=ConstantRisk), predict(train, test)
+    assert probe[~trial].nunique() == 1
+    np.testing.assert_array_equal(probe[trial], main[trial])
+
+
+def _members(splits, names, **options):
+    from pfs99.features import build_features
+    from pfs99.models import MODELS
+    train, test = splits
+    trial = test["base"]["STUDYTYPE"].to_numpy() == 1
+    F, G = build_features(train), build_features(test)[trial]
+    t, e = train["base"]["PROGRESSDAY"].to_numpy(), train["base"]["PROGRESS"].to_numpy()
+    return trial, np.mean([normal_scores(MODELS[m](**options).fit(F, t, e).risk(G), np.zeros(len(G)))
+                           for m in names], axis=0)
+
+
+def test_panel_blend_averages_three_learners_with_missing_flags_on_the_panel_columns(splits):
+    from pfs99.models import PANEL
+    from pfs99.pipeline import PanelBlend
+    trial, expected = _members(splits, ("cox", "cox_trees", "residual_trees"), blocks=PANEL, flags=True)
+    got = predict(*splits, trial=PanelBlend)
+    np.testing.assert_array_equal(got[~trial], predict(*splits)[~trial])
+    np.testing.assert_allclose(got[trial], expected)
+
+
+def test_compact_panel_blend_puts_the_same_learners_on_the_current_trial_columns(splits):
+    from pfs99.models import TRIAL_BLOCKS
+    from pfs99.pipeline import CompactPanelBlend
+    trial, expected = _members(splits, ("cox", "cox_trees", "residual_trees"), blocks=TRIAL_BLOCKS)
+    np.testing.assert_allclose(predict(*splits, trial=CompactPanelBlend)[trial], expected)
+
+
+def test_mixed_trial_blend_is_the_average_of_its_two_blends(splits):
+    from pfs99.features import build_features
+    from pfs99.pipeline import MixedTrialBlend
+    train, test = splits
+    F, G = build_features(train), build_features(test)
+    t, e = train["base"]["PROGRESSDAY"].to_numpy(), train["base"]["PROGRESS"].to_numpy()
+    one = np.zeros(len(G))
+    a, b = (normal_scores(part().fit(F, t, e).risk(G), one) for part in MixedTrialBlend.parts)
+    assert len(MixedTrialBlend.parts) == 2 and np.abs(a - b).max() > 0.01
+    np.testing.assert_allclose(MixedTrialBlend().fit(F, t, e).risk(G), (a + b) / 2)
+
+
+def test_recipe_blend_is_the_equal_average_of_its_four_members(splits):
+    from pfs99.pipeline import RecipeBlend
+    trial, expected = _members(splits, ("recipe_cox", "recipe_boost", "recipe_trees", "recipe_clinical"))
+    got = predict(*splits, trial=RecipeBlend)
+    np.testing.assert_array_equal(got[~trial], predict(*splits)[~trial])
+    np.testing.assert_allclose(got[trial], expected)
