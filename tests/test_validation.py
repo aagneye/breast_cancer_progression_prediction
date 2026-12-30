@@ -90,3 +90,31 @@ def test_scrambling_exposes_a_model_that_leans_on_protocol_columns(data):
 
     r = shift_test(Leaner, leaky, t, e, min_events=5)
     assert (r["c"] > 0.99).all() and (r["c_scrambled"] < 0.7).all()
+
+
+def _frame(n, seed):
+    rng = np.random.default_rng(seed)
+    return pd.DataFrame(rng.normal(size=(n, 12)), columns=[f"c{i}" for i in range(12)])
+
+
+def test_shift_auc_is_near_a_half_when_both_groups_come_from_one_population():
+    from pfs99.validation import shift_auc
+    X = _frame(900, 0)
+    assert abs(shift_auc(X[:600], X[600:]) - 0.5) < 0.06
+
+
+def test_shift_auc_is_high_when_one_column_is_shifted():
+    from pfs99.validation import shift_auc
+    X = _frame(900, 0)
+    moved = X[600:].copy()
+    moved["c3"] += 1.5
+    assert shift_auc(X[:600], moved) > 0.75
+
+
+def test_shift_auc_copes_with_gaps_and_columns_that_never_vary():
+    from pfs99.validation import shift_auc
+    X = _frame(600, 1)
+    X.loc[X.index % 3 == 0, "c1"] = np.nan
+    X["c2"] = 7.0
+    X["empty"] = np.nan
+    assert 0.3 < shift_auc(X[:400], X[400:]) < 0.7

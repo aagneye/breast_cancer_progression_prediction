@@ -3,7 +3,9 @@ train on one kind of patient and score another."""
 import numpy as np
 import pandas as pd
 from scipy.stats import spearmanr
-from sklearn.model_selection import StratifiedKFold
+from sklearn.ensemble import ExtraTreesClassifier
+from sklearn.metrics import roc_auc_score
+from sklearn.model_selection import StratifiedKFold, cross_val_predict
 
 from .features import block
 from .metric import c_index
@@ -87,3 +89,17 @@ def shift_test(factory, F, time, event, min_events=40):
                      "c": c_index(t[m], e[m], model.risk(G)),
                      "c_scrambled": c_index(t[m], e[m], model.risk(mixed))})
     return pd.DataFrame(rows, columns=["group", "n", "events", "c", "c_scrambled"])
+
+
+def shift_auc(train_F, test_F, seed=0):
+    """Can a classifier tell the rows to rank from the training rows by their columns alone? Cross-validated
+    AUC: about 0.5 when both come from one population. On the training patients, random thirds gave 0.47 to
+    0.52 and a two-fold shift in one visible characteristic gave 0.55 to 0.58
+    (research/experiments/exp32.py)."""
+    both = pd.concat([train_F, test_F.reindex(columns=train_F.columns)])
+    X = both.fillna(train_F.median()).fillna(0).to_numpy(float)
+    X = X[:, X.std(0) > 0]
+    unseen = np.r_[np.zeros(len(train_F), int), np.ones(len(test_F), int)]
+    trees = ExtraTreesClassifier(300, min_samples_leaf=5, max_features=0.2, n_jobs=4, random_state=seed)
+    folds = StratifiedKFold(5, shuffle=True, random_state=seed)
+    return roc_auc_score(unseen, cross_val_predict(trees, X, unseen, cv=folds, method="predict_proba")[:, 1])
