@@ -258,3 +258,54 @@ def test_the_lifts_are_the_published_effect_minus_what_each_blend_already_carrie
     assert (LiftedRecipe.base, LiftedRecipe.lift) == (RecipeBlend, 0.5)
     assert (LiftedHedgedTrial.base, LiftedHedgedTrial.lift) == (HedgedTrial, 0.3)
     assert (LiftedTrial.base, LiftedTrial.lift) == (TrialBlend, 0.1)
+
+
+def test_shift_checked_ranks_with_the_other_blend_only_when_the_rows_look_unlike_the_training_rows(splits):
+    from pfs99.pipeline import Blend, ShiftChecked, TrialBlend
+
+    class Check(ShiftChecked):
+        usual, other = TrialBlend, Blend
+
+    F, G, t, e = _frames(splits)
+    usual, other = TrialBlend().fit(F, t, e), Blend().fit(F, t, e)
+    assert np.abs(usual.risk(G) - other.risk(G)).max() > 0.01
+    model = Check().fit(F, t, e)
+    alike = F.iloc[:100]
+    np.testing.assert_array_equal(model.risk(alike), usual.risk(alike))
+    unlike = alike.copy()
+    unlike["demo__age"] += 10
+    np.testing.assert_array_equal(model.risk(unlike), other.risk(unlike))
+
+
+def test_shift_checked_keeps_the_usual_blend_for_a_handful_of_rows(splits):
+    from pfs99.pipeline import Blend, ShiftChecked, TrialBlend
+
+    class Check(ShiftChecked):
+        usual, other = TrialBlend, Blend
+
+    F, G, t, e = _frames(splits)
+    few = G.iloc[:6].copy()
+    few["demo__age"] += 10
+    np.testing.assert_array_equal(Check().fit(F, t, e).risk(few), TrialBlend().fit(F, t, e).risk(few))
+
+
+@pytest.mark.parametrize("share, expected", [(0.3, "other"), (0.05, "usual"), (0.8, "usual")])
+def test_flag_checked_ranks_with_the_other_blend_only_when_the_flag_share_fits_the_trial(splits, share, expected):
+    from pfs99.pipeline import Blend, FlagChecked, TrialBlend
+
+    class Check(FlagChecked):
+        usual, other = TrialBlend, Blend
+
+    F, G, t, e = _frames(splits)
+    G = _flag(G, share)
+    blend = {"usual": TrialBlend, "other": Blend}[expected]
+    np.testing.assert_array_equal(Check().fit(F, t, e).risk(G), blend().fit(F, t, e).risk(G))
+
+
+def test_version_10_chooses_between_the_compact_blend_and_the_recipe_in_each_half():
+    from pfs99.pipeline import (Blend, FlagChecked, FlagCheckedTrial, RecipeBlend, ShiftChecked,
+                                ShiftCheckedRegistry, TrialBlend)
+    assert issubclass(ShiftCheckedRegistry, ShiftChecked) and issubclass(FlagCheckedTrial, FlagChecked)
+    assert (ShiftCheckedRegistry.usual, ShiftCheckedRegistry.other) == (Blend, RecipeBlend)
+    assert (FlagCheckedTrial.usual, FlagCheckedTrial.other) == (TrialBlend, RecipeBlend)
+    assert ShiftChecked.threshold == 0.54 and FlagChecked.band == (0.15, 0.45)

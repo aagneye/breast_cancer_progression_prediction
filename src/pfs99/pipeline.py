@@ -8,6 +8,7 @@ from scipy.stats import norm, rankdata
 from . import schema
 from .features import build_features
 from .models import MODELS, PANEL, TRIAL_BLOCKS, WIDE
+from .validation import shift_auc
 
 TRIAL = 1
 # Earlier medicine whose setting is documented as "other" (PTMEDSET = 3). We read it as treatment for advanced
@@ -177,6 +178,50 @@ class LiftedHedgedTrial(Lifted):
 class LiftedTrial(Lifted):
     """The compact blend already carries 0.44 of the 0.50."""
     base, lift = TrialBlend, 0.1
+
+
+class Checked:
+    """Fits two blends and ranks with one of them, chosen by a count taken on the rows it is asked to rank."""
+    usual, other = Blend, RecipeBlend
+
+    def fit(self, F, time, event):
+        self.train = F
+        self.fitted = [self.usual().fit(F, time, event), self.other().fit(F, time, event)]
+        return self
+
+    def use_other(self, F):
+        raise NotImplementedError
+
+    def risk(self, F):
+        return self.fitted[bool(self.use_other(F))].risk(F)
+
+
+class ShiftChecked(Checked):
+    """The other blend when a classifier can tell the rows to rank from the training rows. A handful of rows
+    (the sample test file) cannot be checked and gets the usual blend."""
+    threshold, min_rows = 0.54, 50
+
+    def use_other(self, F):
+        return len(F) >= self.min_rows and shift_auc(self.train, F) >= self.threshold
+
+
+class FlagChecked(Checked):
+    """The other blend when the share of patients treated before for advanced disease fits the trial."""
+    band = TRIAL_BAND
+
+    def use_other(self, F):
+        return self.band[0] <= (F[PRETREATED] > 0).mean() <= self.band[1]
+
+
+class ShiftCheckedRegistry(ShiftChecked):
+    """Version 10, registry half: compact blend (version 3) unless the hidden registry patients look unlike
+    the training patients, then the recipe (version 9)."""
+
+
+class FlagCheckedTrial(FlagChecked):
+    """Version 10, trial half: the recipe (version 9) if about three in ten trial patients were treated before
+    for advanced disease, otherwise the compact blend (version 3)."""
+    usual = TrialBlend
 
 
 def predict(train, test, registry=Blend, trial=TrialBlend):
