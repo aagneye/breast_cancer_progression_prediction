@@ -1,0 +1,40 @@
+
+=== cos(beta_early,beta_late)=1.0, late/early magnitude=1.0, reps=40, 238s ===
+ph_cox_lp                          0.6739  diff vs PH +0.0000 (SE 0.0000)
+gehan_wt_cox_lp                    0.6709  diff vs PH -0.0030 (SE 0.0003)
+peto_S_wt_cox_lp                   0.6725  diff vs PH -0.0014 (SE 0.0002)
+stopped_cox_1y_lp                  0.6559  diff vs PH -0.0180 (SE 0.0010)
+stopped_cox_2y_lp                  0.6675  diff vs PH -0.0064 (SE 0.0005)
+sep2|lp_early                      0.6559  diff vs PH -0.0180 (SE 0.0010)
+sep2|lp_late                       0.6638  diff vs PH -0.0101 (SE 0.0007)
+sep2|beta_avg_harrell_wt           0.6725  diff vs PH -0.0014 (SE 0.0003)
+sep2|beta_avg_event_wt             0.6725  diff vs PH -0.0014 (SE 0.0003)
+sep2|cumhaz_hor3                   0.6712  diff vs PH -0.0027 (SE 0.0004)
+sep2|cumhaz_end                    0.6678  diff vs PH -0.0061 (SE 0.0006)
+sep2|expected_mortality            0.6723  diff vs PH -0.0016 (SE 0.0002)
+sep2|neg_rmst_hor3                 0.6719  diff vs PH -0.0020 (SE 0.0003)
+sep2|neg_median                    0.6704  diff vs PH -0.0035 (SE 0.0003)
+sep2|W_late_share_harrell          0.4372
+sep2|N_late_share                  0.5995
+fused|lp_early                     0.6720  diff vs PH -0.0019 (SE 0.0005)
+fused|lp_late                      0.6725  diff vs PH -0.0014 (SE 0.0004)
+fused|beta_avg_harrell_wt          0.6739  diff vs PH -0.0000 (SE 0.0001)
+fused|beta_avg_event_wt            0.6739  diff vs PH -0.0000 (SE 0.0001)
+fused|cumhaz_hor3                  0.6737  diff vs PH -0.0002 (SE 0.0001)
+fused|cumhaz_end                   0.6731  diff vs PH -0.0008 (SE 0.0003)
+fused|expected_mortality           0.6739  diff vs PH -0.0000 (SE 0.0001)
+fused|neg_rmst_hor3                0.6738  diff vs PH -0.0001 (SE 0.0001)
+fused|neg_median                   0.6732  diff vs PH -0.0007 (SE 0.0001)
+oracle|lp_early                    0.6891  diff vs PH +0.0152 (SE 0.0007)
+oracle|lp_late                     0.6891  diff vs PH +0.0152 (SE 0.0007)
+oracle|beta_avg_harrell_wt         0.6891  diff vs PH +0.0152 (SE 0.0007)
+oracle|beta_avg_event_wt           0.6891  diff vs PH +0.0152 (SE 0.0007)
+oracle|cumhaz_hor3                 0.6891  diff vs PH +0.0152 (SE 0.0007)
+oracle|cumhaz_end                  0.6891  diff vs PH +0.0152 (SE 0.0007)
+oracle|expected_mortality          0.6891  diff vs PH +0.0152 (SE 0.0007)
+oracle|neg_rmst_hor3               0.6891  diff vs PH +0.0152 (SE 0.0007)
+oracle|neg_median                  0.6885  diff vs PH +0.0146 (SE 0.0007)
+ph_cox_C_early_pairs               0.6813
+ph_cox_C_late_pairs                0.6642
+event_frac                         0.5464
+early_pair_share                   0.5646

@@ -1,0 +1,160 @@
+
+=== scenario (1.0, 0.55), reps=31 ===
+ph_cox_lp                      0.6352  diff +0.0000 (SE 0.0000)  wins 0/31
+gehan_wt_cox_lp                0.6353  diff +0.0001 (SE 0.0003)  wins 18/31
+peto_S_wt_cox_lp               0.6360  diff +0.0008 (SE 0.0002)  wins 24/31
+stopped_cox_1y_lp              0.6290  diff -0.0062 (SE 0.0010)  wins 4/31
+stopped_cox_2y_lp              0.6315  diff -0.0037 (SE 0.0006)  wins 4/31
+sep2|lp_early                  0.6290  diff -0.0062 (SE 0.0010)  wins 4/31
+sep2|lp_late                   0.6077  diff -0.0275 (SE 0.0016)  wins 0/31
+sep2|beta_avg_harrell_wt       0.6351  diff -0.0001 (SE 0.0004)  wins 15/31
+sep2|beta_avg_event_wt         0.6319  diff -0.0033 (SE 0.0007)  wins 9/31
+sep2|cumhaz_hor3               0.6290  diff -0.0062 (SE 0.0007)  wins 1/31
+sep2|cumhaz_end                0.6192  diff -0.0161 (SE 0.0011)  wins 0/31
+sep2|expected_mortality        0.6329  diff -0.0023 (SE 0.0005)  wins 6/31
+sep2|neg_rmst_hor3             0.6348  diff -0.0004 (SE 0.0004)  wins 13/31
+sep2|neg_median                0.6297  diff -0.0055 (SE 0.0006)  wins 1/31
+sep2|W_late_share_harrell      0.4347
+sep2|N_late_share              0.6025
+fused|lp_early                 0.6346  diff -0.0006 (SE 0.0006)  wins 16/31
+fused|lp_late                  0.6238  diff -0.0114 (SE 0.0018)  wins 1/31
+fused|beta_avg_harrell_wt      0.6361  diff +0.0009 (SE 0.0002)  wins 23/31
+fused|beta_avg_event_wt        0.6346  diff -0.0006 (SE 0.0001)  wins 4/31
+fused|cumhaz_hor3              0.6331  diff -0.0021 (SE 0.0003)  wins 0/31
+fused|cumhaz_end               0.6286  diff -0.0066 (SE 0.0010)  wins 2/31
+fused|expected_mortality       0.6349  diff -0.0003 (SE 0.0002)  wins 10/31
+fused|neg_rmst_hor3            0.6359  diff +0.0007 (SE 0.0002)  wins 22/31
+fused|neg_median               0.6332  diff -0.0020 (SE 0.0004)  wins 3/31
+oracle|lp_early                0.6558  diff +0.0206 (SE 0.0009)  wins 31/31
+oracle|lp_late                 0.6558  diff +0.0206 (SE 0.0009)  wins 31/31
+oracle|beta_avg_harrell_wt     0.6558  diff +0.0206 (SE 0.0009)  wins 31/31
+oracle|beta_avg_event_wt       0.6558  diff +0.0206 (SE 0.0009)  wins 31/31
+oracle|cumhaz_hor3             0.6558  diff +0.0206 (SE 0.0009)  wins 31/31
+oracle|cumhaz_end              0.6558  diff +0.0206 (SE 0.0009)  wins 31/31
+oracle|expected_mortality      0.6558  diff +0.0206 (SE 0.0009)  wins 31/31
+oracle|neg_rmst_hor3           0.6558  diff +0.0206 (SE 0.0009)  wins 31/31
+oracle|neg_median              0.6558  diff +0.0206 (SE 0.0009)  wins 31/31
+ph_cox_C_early_pairs           0.6685
+ph_cox_C_late_pairs            0.5908
+event_frac                     0.5500
+early_pair_share               0.5711
+
+=== scenario (0.7, 0.55), reps=31 ===
+ph_cox_lp                      0.6233  diff +0.0000 (SE 0.0000)  wins 0/31
+gehan_wt_cox_lp                0.6245  diff +0.0012 (SE 0.0005)  wins 20/31
+peto_S_wt_cox_lp               0.6250  diff +0.0017 (SE 0.0003)  wins 26/31
+stopped_cox_1y_lp              0.6175  diff -0.0058 (SE 0.0013)  wins 6/31
+stopped_cox_2y_lp              0.6213  diff -0.0021 (SE 0.0008)  wins 9/31
+sep2|lp_early                  0.6175  diff -0.0058 (SE 0.0013)  wins 6/31
+sep2|lp_late                   0.5867  diff -0.0367 (SE 0.0019)  wins 0/31
+sep2|beta_avg_harrell_wt       0.6247  diff +0.0013 (SE 0.0005)  wins 21/31
+sep2|beta_avg_event_wt         0.6208  diff -0.0025 (SE 0.0009)  wins 10/31
+sep2|cumhaz_hor3               0.6174  diff -0.0059 (SE 0.0009)  wins 2/31
+sep2|cumhaz_end                0.6040  diff -0.0193 (SE 0.0013)  wins 0/31
+sep2|expected_mortality        0.6224  diff -0.0009 (SE 0.0006)  wins 12/31
+sep2|neg_rmst_hor3             0.6245  diff +0.0012 (SE 0.0005)  wins 23/31
+sep2|neg_median                0.6190  diff -0.0043 (SE 0.0007)  wins 4/31
+sep2|W_late_share_harrell      0.4364
+sep2|N_late_share              0.6037
+fused|lp_early                 0.6236  diff +0.0002 (SE 0.0006)  wins 22/31
+fused|lp_late                  0.6080  diff -0.0153 (SE 0.0023)  wins 1/31
+fused|beta_avg_harrell_wt      0.6251  diff +0.0017 (SE 0.0004)  wins 20/31
+fused|beta_avg_event_wt        0.6227  diff -0.0006 (SE 0.0002)  wins 8/31
+fused|cumhaz_hor3              0.6207  diff -0.0026 (SE 0.0004)  wins 2/31
+fused|cumhaz_end               0.6143  diff -0.0090 (SE 0.0014)  wins 1/31
+fused|expected_mortality       0.6234  diff +0.0001 (SE 0.0002)  wins 12/31
+fused|neg_rmst_hor3            0.6249  diff +0.0016 (SE 0.0004)  wins 20/31
+fused|neg_median               0.6215  diff -0.0018 (SE 0.0004)  wins 6/31
+oracle|lp_early                0.6415  diff +0.0181 (SE 0.0010)  wins 31/31
+oracle|lp_late                 0.6244  diff +0.0010 (SE 0.0013)  wins 16/31
+oracle|beta_avg_harrell_wt     0.6461  diff +0.0227 (SE 0.0009)  wins 31/31
+oracle|beta_avg_event_wt       0.6452  diff +0.0218 (SE 0.0009)  wins 31/31
+oracle|cumhaz_hor3             0.6441  diff +0.0207 (SE 0.0010)  wins 31/31
+oracle|cumhaz_end              0.6366  diff +0.0132 (SE 0.0011)  wins 31/31
+oracle|expected_mortality      0.6463  diff +0.0229 (SE 0.0009)  wins 31/31
+oracle|neg_rmst_hor3           0.6466  diff +0.0233 (SE 0.0009)  wins 31/31
+oracle|neg_median              0.6450  diff +0.0217 (SE 0.0009)  wins 31/31
+ph_cox_C_early_pairs           0.6540
+ph_cox_C_late_pairs            0.5830
+event_frac                     0.5515
+early_pair_share               0.5677
+
+=== scenario (0.3, 0.55), reps=31 ===
+ph_cox_lp                      0.6061  diff +0.0000 (SE 0.0000)  wins 0/31
+gehan_wt_cox_lp                0.6092  diff +0.0031 (SE 0.0006)  wins 27/31
+peto_S_wt_cox_lp               0.6092  diff +0.0031 (SE 0.0004)  wins 30/31
+stopped_cox_1y_lp              0.6021  diff -0.0040 (SE 0.0014)  wins 11/31
+stopped_cox_2y_lp              0.6059  diff -0.0002 (SE 0.0009)  wins 14/31
+sep2|lp_early                  0.6021  diff -0.0040 (SE 0.0014)  wins 11/31
+sep2|lp_late                   0.5572  diff -0.0489 (SE 0.0021)  wins 0/31
+sep2|beta_avg_harrell_wt       0.6091  diff +0.0030 (SE 0.0008)  wins 25/31
+sep2|beta_avg_event_wt         0.6038  diff -0.0023 (SE 0.0011)  wins 11/31
+sep2|cumhaz_hor3               0.6004  diff -0.0057 (SE 0.0011)  wins 5/31
+sep2|cumhaz_end                0.5822  diff -0.0239 (SE 0.0016)  wins 0/31
+sep2|expected_mortality        0.6073  diff +0.0012 (SE 0.0007)  wins 20/31
+sep2|neg_rmst_hor3             0.6099  diff +0.0038 (SE 0.0007)  wins 27/31
+sep2|neg_median                0.6034  diff -0.0027 (SE 0.0008)  wins 9/31
+sep2|W_late_share_harrell      0.4395
+sep2|N_late_share              0.6071
+fused|lp_early                 0.6069  diff +0.0008 (SE 0.0012)  wins 22/31
+fused|lp_late                  0.5798  diff -0.0263 (SE 0.0028)  wins 0/31
+fused|beta_avg_harrell_wt      0.6092  diff +0.0031 (SE 0.0005)  wins 25/31
+fused|beta_avg_event_wt        0.6050  diff -0.0011 (SE 0.0002)  wins 5/31
+fused|cumhaz_hor3              0.6025  diff -0.0036 (SE 0.0005)  wins 0/31
+fused|cumhaz_end               0.5918  diff -0.0143 (SE 0.0016)  wins 0/31
+fused|expected_mortality       0.6071  diff +0.0010 (SE 0.0003)  wins 20/31
+fused|neg_rmst_hor3            0.6096  diff +0.0035 (SE 0.0005)  wins 27/31
+fused|neg_median               0.6047  diff -0.0014 (SE 0.0004)  wins 6/31
+oracle|lp_early                0.6225  diff +0.0164 (SE 0.0011)  wins 31/31
+oracle|lp_late                 0.5819  diff -0.0242 (SE 0.0019)  wins 0/31
+oracle|beta_avg_harrell_wt     0.6318  diff +0.0257 (SE 0.0010)  wins 31/31
+oracle|beta_avg_event_wt       0.6291  diff +0.0230 (SE 0.0011)  wins 31/31
+oracle|cumhaz_hor3             0.6274  diff +0.0213 (SE 0.0012)  wins 31/31
+oracle|cumhaz_end              0.6098  diff +0.0037 (SE 0.0016)  wins 22/31
+oracle|expected_mortality      0.6327  diff +0.0266 (SE 0.0011)  wins 31/31
+oracle|neg_rmst_hor3           0.6335  diff +0.0274 (SE 0.0010)  wins 31/31
+oracle|neg_median              0.6300  diff +0.0239 (SE 0.0011)  wins 31/31
+ph_cox_C_early_pairs           0.6342
+ph_cox_C_late_pairs            0.5696
+event_frac                     0.5562
+early_pair_share               0.5640
+
+=== scenario (0.0, 0.8), reps=31 ===
+ph_cox_lp                      0.6033  diff +0.0000 (SE 0.0000)  wins 0/31
+gehan_wt_cox_lp                0.6062  diff +0.0029 (SE 0.0007)  wins 23/31
+peto_S_wt_cox_lp               0.6067  diff +0.0034 (SE 0.0005)  wins 30/31
+stopped_cox_1y_lp              0.5899  diff -0.0134 (SE 0.0017)  wins 3/31
+stopped_cox_2y_lp              0.6031  diff -0.0002 (SE 0.0011)  wins 14/31
+sep2|lp_early                  0.5899  diff -0.0134 (SE 0.0017)  wins 3/31
+sep2|lp_late                   0.5569  diff -0.0464 (SE 0.0019)  wins 0/31
+sep2|beta_avg_harrell_wt       0.6052  diff +0.0018 (SE 0.0009)  wins 22/31
+sep2|beta_avg_event_wt         0.6007  diff -0.0027 (SE 0.0014)  wins 13/31
+sep2|cumhaz_hor3               0.5995  diff -0.0038 (SE 0.0015)  wins 12/31
+sep2|cumhaz_end                0.5811  diff -0.0222 (SE 0.0016)  wins 0/31
+sep2|expected_mortality        0.6066  diff +0.0032 (SE 0.0009)  wins 23/31
+sep2|neg_rmst_hor3             0.6084  diff +0.0051 (SE 0.0007)  wins 29/31
+sep2|neg_median                0.6032  diff -0.0001 (SE 0.0012)  wins 18/31
+sep2|W_late_share_harrell      0.4471
+sep2|N_late_share              0.6124
+fused|lp_early                 0.5985  diff -0.0048 (SE 0.0017)  wins 11/31
+fused|lp_late                  0.5755  diff -0.0278 (SE 0.0027)  wins 0/31
+fused|beta_avg_harrell_wt      0.6066  diff +0.0033 (SE 0.0005)  wins 26/31
+fused|beta_avg_event_wt        0.6016  diff -0.0017 (SE 0.0003)  wins 5/31
+fused|cumhaz_hor3              0.6007  diff -0.0026 (SE 0.0005)  wins 3/31
+fused|cumhaz_end               0.5883  diff -0.0151 (SE 0.0015)  wins 0/31
+fused|expected_mortality       0.6063  diff +0.0030 (SE 0.0004)  wins 25/31
+fused|neg_rmst_hor3            0.6088  diff +0.0055 (SE 0.0006)  wins 27/31
+fused|neg_median               0.6040  diff +0.0007 (SE 0.0006)  wins 16/31
+oracle|lp_early                0.6073  diff +0.0040 (SE 0.0013)  wins 24/31
+oracle|lp_late                 0.5700  diff -0.0333 (SE 0.0021)  wins 0/31
+oracle|beta_avg_harrell_wt     0.6292  diff +0.0258 (SE 0.0010)  wins 31/31
+oracle|beta_avg_event_wt       0.6224  diff +0.0191 (SE 0.0012)  wins 31/31
+oracle|cumhaz_hor3             0.6223  diff +0.0189 (SE 0.0013)  wins 31/31
+oracle|cumhaz_end              0.5981  diff -0.0052 (SE 0.0018)  wins 9/31
+oracle|expected_mortality      0.6317  diff +0.0284 (SE 0.0011)  wins 31/31
+oracle|neg_rmst_hor3           0.6338  diff +0.0305 (SE 0.0011)  wins 31/31
+oracle|neg_median              0.6283  diff +0.0250 (SE 0.0012)  wins 31/31
+ph_cox_C_early_pairs           0.6052
+ph_cox_C_late_pairs            0.6008
+event_frac                     0.5640
+early_pair_share               0.5565

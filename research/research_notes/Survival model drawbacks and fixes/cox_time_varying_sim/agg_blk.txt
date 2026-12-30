@@ -1,0 +1,54 @@
+
+=== scenario (0.15, 300), reps=11 ===
+a_core_only                    0.6577  diff +0.0000 (SE 0.0000)  wins 0/11
+a_lambda                       picks {100: 10, 300: 1}
+b_one_penalty_all              0.6247  diff -0.0330 (SE 0.0020)  wins 0/11
+b_lambda                       picks {1000: 11}
+c_two_penalties_cvpl           0.6595  diff +0.0018 (SE 0.0004)  wins 10/11
+c_kappa_cvpl                   picks {30: 10, 100: 1}
+c_two_penalties_tuneC          0.6589  diff +0.0012 (SE 0.0004)  wins 9/11
+c_kappa_tuneC                  picks {10: 2, 30: 8, 100: 1}
+c_fixed_kappa_3                0.6385  diff -0.0192 (SE 0.0020)  wins 0/11
+c_fixed_kappa_10               0.6549  diff -0.0027 (SE 0.0010)  wins 2/11
+c_fixed_kappa_30               0.6596  diff +0.0019 (SE 0.0004)  wins 10/11
+c_fixed_kappa_100              0.6590  diff +0.0013 (SE 0.0001)  wins 11/11
+d_priority_offset              0.6594  diff +0.0017 (SE 0.0004)  wins 9/11
+d_lambda                       picks {3000: 9, 10000: 2}
+oracle_true_lp                 0.6884  diff +0.0307 (SE 0.0014)  wins 11/11
+oracle_core_lp_only            0.6730  diff +0.0153 (SE 0.0011)  wins 11/11
+
+=== scenario (0.0, 0), reps=11 ===
+a_core_only                    0.6634  diff +0.0000 (SE 0.0000)  wins 0/11
+a_lambda                       picks {100: 9, 300: 2}
+b_one_penalty_all              0.6168  diff -0.0466 (SE 0.0025)  wins 0/11
+b_lambda                       picks {1000: 11}
+c_two_penalties_cvpl           0.6629  diff -0.0005 (SE 0.0003)  wins 5/11
+c_kappa_cvpl                   picks {30: 2, 100: 3, 1000: 6}
+c_two_penalties_tuneC          0.6631  diff -0.0002 (SE 0.0002)  wins 5/11
+c_kappa_tuneC                  picks {30: 1, 100: 3, 1000: 7}
+c_fixed_kappa_3                0.6333  diff -0.0301 (SE 0.0025)  wins 0/11
+c_fixed_kappa_10               0.6535  diff -0.0099 (SE 0.0014)  wins 0/11
+c_fixed_kappa_30               0.6614  diff -0.0020 (SE 0.0005)  wins 1/11
+c_fixed_kappa_100              0.6632  diff -0.0002 (SE 0.0001)  wins 6/11
+d_priority_offset              0.6624  diff -0.0010 (SE 0.0005)  wins 4/11
+d_lambda                       picks {3000: 3, 10000: 8}
+oracle_true_lp                 0.6801  diff +0.0168 (SE 0.0012)  wins 11/11
+oracle_core_lp_only            0.6801  diff +0.0168 (SE 0.0012)  wins 11/11
+
+=== scenario (0.15, 15), reps=10 ===
+a_core_only                    0.6581  diff +0.0000 (SE 0.0000)  wins 0/10
+a_lambda                       picks {100: 7, 300: 3}
+b_one_penalty_all              0.6191  diff -0.0390 (SE 0.0013)  wins 0/10
+b_lambda                       picks {1000: 10}
+c_two_penalties_cvpl           0.6592  diff +0.0011 (SE 0.0005)  wins 9/10
+c_kappa_cvpl                   picks {10: 2, 30: 6, 100: 2}
+c_two_penalties_tuneC          0.6591  diff +0.0010 (SE 0.0005)  wins 9/10
+c_kappa_tuneC                  picks {10: 1, 30: 7, 100: 1, 1000: 1}
+c_fixed_kappa_3                0.6373  diff -0.0207 (SE 0.0020)  wins 0/10
+c_fixed_kappa_10               0.6551  diff -0.0030 (SE 0.0009)  wins 2/10
+c_fixed_kappa_30               0.6597  diff +0.0016 (SE 0.0003)  wins 9/10
+c_fixed_kappa_100              0.6592  diff +0.0011 (SE 0.0002)  wins 10/10
+d_priority_offset              0.6589  diff +0.0008 (SE 0.0005)  wins 9/10
+d_lambda                       picks {3000: 7, 10000: 3}
+oracle_true_lp                 0.6890  diff +0.0309 (SE 0.0016)  wins 10/10
+oracle_core_lp_only            0.6762  diff +0.0182 (SE 0.0015)  wins 10/10

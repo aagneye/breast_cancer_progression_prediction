@@ -1,0 +1,11 @@
+# Output of diag_test.py (28 Dec 2026): late_signal_check on synthetic worlds, 6 datasets x 3 CV seeds
+rho=1.0 k=0.55: C(blend alone, late pairs)=0.5793; gain from late correction at lam 300/1000/3000 = -0.0278 (SE 0.0035), -0.0148 (SE 0.0024), -0.0069 (SE 0.0013)
+rho=0.7 k=0.55: C(blend alone, late pairs)=0.5692; gain from late correction at lam 300/1000/3000 = -0.0165 (SE 0.0039), -0.0087 (SE 0.0028), -0.0041 (SE 0.0013)
+rho=0.3 k=0.55: C(blend alone, late pairs)=0.5548; gain from late correction at lam 300/1000/3000 = -0.0003 (SE 0.0029), +0.0006 (SE 0.0023), -0.0000 (SE 0.0014)
+rho=0.0 k=0.8: C(blend alone, late pairs)=0.5863; gain from late correction at lam 300/1000/3000 = +0.0174 (SE 0.0009), +0.0127 (SE 0.0005), +0.0060 (SE 0.0002)
+
+# Output of horizon.py (28 Dec 2026): Harrell's C of oracle summaries by horizon in years, 16 repetitions
+rho=1.0 k=0.55: every summary and horizon 0.6540
+rho=0.7 k=0.55: neg_rmst 1.0=0.6399 1.5=0.6418 2.0=0.6437 3.0=0.6451 4.0=0.6450 5.5=0.6440 | cumhaz 1.0=0.6399 1.5=0.6447 2.0=0.6449 3.0=0.6426 4.0=0.6399 5.5=0.6367 | harrell_wt_beta=0.6445 expected_mortality=0.6447
+rho=0.3 k=0.55: neg_rmst 1.0=0.6211 1.5=0.6252 2.0=0.6293 3.0=0.6324 4.0=0.6321 5.5=0.6297 | cumhaz 1.0=0.6211 1.5=0.6316 2.0=0.6320 3.0=0.6261 4.0=0.6196 5.5=0.6124 | harrell_wt_beta=0.6306 expected_mortality=0.6314
+rho=0.0 k=0.8:  neg_rmst 1.0=0.6060 1.5=0.6170 2.0=0.6269 3.0=0.6330 4.0=0.6317 5.5=0.6271 | cumhaz 1.0=0.6060 1.5=0.6317 2.0=0.6312 3.0=0.6207 4.0=0.6114 5.5=0.6021 | harrell_wt_beta=0.6281 expected_mortality=0.6303
