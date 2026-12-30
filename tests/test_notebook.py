@@ -19,7 +19,8 @@ ROOT = Path(__file__).parents[1]
                                              ("Blend", "PanelBlend"), ("PanelBlend", "MixedTrialBlend"),
                                              ("Blend", "RecipeBlend"), ("RecipeBlend", "RecipeBlend"),
                                              ("ShiftCheckedRegistry", "FlagCheckedTrial"), ("RecipeBlend", "HedgedTrial"),
-                                             ("RecipeBlend", "LiftedRecipe"), ("ShiftLevels", "RecipeBlend")])
+                                             ("RecipeBlend", "LiftedRecipe"), ("ShiftLevels", "RecipeBlend"),
+                                             ("RecipeBlend", "RecipeWithoutAge")])
 def test_built_notebook_runs_alone_and_writes_a_valid_submission(tmp_path, registry, trial):
     nb = tmp_path / "submission.ipynb"
     subprocess.run([sys.executable, ROOT / "scripts/build_notebook.py", nb, "--registry", registry,

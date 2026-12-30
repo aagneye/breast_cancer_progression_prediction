@@ -53,6 +53,8 @@ REGISTRY_TEXT = {
                  "on every group of columns except visit counts.",
 }
 TRIAL_TEXT = {
+    "RecipeWithoutAge": "Trial patients: " + RECIPE_TEXT + " The age group is left out: older patients do "
+                        "better in the registry data, and the trial's published model found no age effect.",
     "FlagCheckedTrial": "Trial patients: " + RECIPE_TEXT + " This applies if 15% to 45% of the trial patients are "
                         + PRETREATED_TEXT + ". Otherwise the compact blend without study-protocol columns is used.",
     "HedgedTrial": "Trial patients: half the compact blend without study-protocol columns, half this one: "

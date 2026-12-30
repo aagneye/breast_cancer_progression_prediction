@@ -338,3 +338,23 @@ def test_shift_levels_gives_everyone_the_same_value_when_the_rows_look_like_the_
 def test_version_11_reads_the_check_as_a_constant_the_compact_blend_or_the_recipe():
     from pfs99.pipeline import Blend, ConstantRisk, RecipeBlend, ShiftLevels
     assert ShiftLevels.blends == (ConstantRisk, Blend, RecipeBlend) and ShiftLevels.thresholds == (0.54, 0.60)
+
+
+def test_without_never_lets_its_blend_see_the_age_columns(splits):
+    from pfs99.pipeline import TrialBlend, Without
+
+    class NoAge(Without):
+        base = TrialBlend
+
+    F, G, t, e = _frames(splits)
+    older = G.copy()
+    older[["demo__age", "recipe_patient__age"]] += 2
+    plain, model = TrialBlend().fit(F, t, e), NoAge().fit(F, t, e)
+    assert np.abs(plain.risk(G) - plain.risk(older)).max() > 0.001
+    np.testing.assert_array_equal(model.risk(G), model.risk(older))
+
+
+def test_the_age_test_is_the_recipe_without_both_age_columns():
+    from pfs99.pipeline import RecipeBlend, RecipeWithoutAge, Without
+    assert issubclass(RecipeWithoutAge, Without) and RecipeWithoutAge.base is RecipeBlend
+    assert Without.columns == ("demo__age", "recipe_patient__age")

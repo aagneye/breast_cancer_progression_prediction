@@ -224,6 +224,26 @@ class FlagCheckedTrial(FlagChecked):
     usual = TrialBlend
 
 
+class Without:
+    """A blend that never sees some columns. Age: older registry patients do better, while the trial's own
+    published model found no age effect, so age may mislead when trial patients are ranked."""
+    base, columns = RecipeBlend, ("demo__age", "recipe_patient__age")
+
+    def _rest(self, F):
+        return F.drop(columns=[c for c in self.columns if c in F])
+
+    def fit(self, F, time, event):
+        self.model = self.base().fit(self._rest(F), time, event)
+        return self
+
+    def risk(self, F):
+        return self.model.risk(self._rest(F))
+
+
+class RecipeWithoutAge(Without):
+    """Trial half of the age test."""
+
+
 class ShiftLevels:
     """Measurement only (version 11): the registry half is a constant, the compact blend or the recipe, by how
     well a classifier tells the rows to rank from the training rows. With the recipe for trial patients these
