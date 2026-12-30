@@ -306,7 +306,32 @@ A side result of `exp26.py`: every model ranks early events better. Version 3 sc
 | Patients look like ours | Flag share not as expected | 0.6949 (version 3) | 0.69 |
 | Patients look different | Flag share as expected | 0.7066 (version 9) | 0.71 |
 
-It printed 0.70. So either both checks came out as expected (row 1) or both came out the other way (row 2). I had not seen that these two rows round to the same number; the leaderboard place cannot separate them either, because it only moves when we beat our best. Row 1 is much more likely: it needs no surprise, row 2 needs two. A follow-up measurement settles it: the registry half is a constant, the compact blend or the recipe, by the level of the same check. Those three print 0.62, 0.70 and 0.71.
+It printed 0.70. So either both checks came out as expected (row 1) or both came out the other way (row 2). I had not seen that these two rows round to the same number; the leaderboard place cannot separate them either, because it only moves when we beat our best. Row 1 is much more likely: it needs no surprise, row 2 needs two. One more submission settles it, and it is the spare of the plan: the recipe for registry patients (as in version 9) with the trial half of version 10. It prints 0.71 if the flag share is as expected, which means row 1, and 0.70 if it is not, which means row 2. It needs no submission that gives a whole group one value.
+
+**The parts built for the plan (30 December).** All are in `src/pfs99/pipeline.py`, each written after a failing test. Versions 3 and 9 still give the same predictions as when they were submitted.
+
+| Part | What it does | Fixed numbers |
+|---|---|---|
+| `Mixed` | Averages the compact blend and the recipe, each first turned into normal scores | Share of the recipe: 50% (`HedgedRegistry`, `HedgedTrial`) or 25% (`LeanRegistry`) |
+| `Lifted` | Adds a fixed amount to the score of patients with the documented flag for earlier treatment of advanced disease | 0.5 SD on the recipe, 0.3 on the half-and-half blend, 0.1 on the compact blend. Applies only if 15% to 45% of the rows carry the flag |
+| `Checked` | Chooses between two blends from a count on the rows to rank. It never sees an outcome | The classifier check (`validation.shift_auc`) at 0.54, or the flag share between 15% and 45% |
+| `Without` | A blend that never sees the age columns | None |
+
+None of these numbers comes from a public score. The lifts are the published log hazard ratio (0.50) minus what each score already carries. The threshold 0.54 comes from `exp32.py`.
+
+**Fold checks of the new parts (`exp34.py` to `exp36.py`).** Registry patients, 20 folds and 7 held-out groups.
+
+| Share of the recipe in the blend | 20 folds | Against the compact blend | Held-out groups |
+|---|---|---|---|
+| 0% (compact blend) | 0.6491 | | 0.6313 |
+| 25% | 0.6492 | +0.0001 (SE 0.0012) | 0.6318 |
+| 50% | 0.6459 | -0.0032 (SE 0.0023) | 0.6275 |
+| 100% (recipe) | 0.6327 | -0.0164 (SE 0.0038) | 0.6056 |
+
+- **A quarter of the recipe costs nothing in our folds, and a half costs 0.003.** So a blend that leans a little towards the leaderboard's favourite is a cheap way to cover both readings. On trial columns the numbers are nearly the same (0.6481, 0.6484, 0.6456, 0.6327).
+- **The random seed hardly matters.** Over five seeds the fold score moves with an SD of 0.0006 to 0.0008, two seeds rank patients almost identically (correlation 0.998 to 0.999), and averaging five seeds gains 0.0001 to 0.0003. Averaging seeds was in the plan and is dropped.
+- **The age test is dropped for the recipe.** Without the age group the recipe loses 0.0009 (SE 0.0007) and ranks patients almost as before (correlation 0.994). One standard error of luck on the 121 public trial patients is then 0.0025, so a submission could not show whether age misleads. The compact trial blend uses age more: it loses 0.0048 (SE 0.0017), correlation 0.973.
+- **The lift cannot be scored here.** Only 2.4% of training patients carry the flag, so the safety catch leaves them alone; `exp30.py` tested it on resampled groups with 29%.
 
 **More from the data on 30 December.**
 
