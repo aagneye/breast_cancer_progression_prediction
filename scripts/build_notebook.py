@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
-MODULES = ["__init__", "schema", "metric", "cox", "features", "prep", "models", "pipeline"]
+MODULES = ["__init__", "schema", "metric", "cox", "features", "prep", "models", "validation", "pipeline"]
 MAIN = '''import os
 from pathlib import Path
 
@@ -32,7 +32,15 @@ RECIPE_TEXT = ("equal blend of ridge Cox, Cox-loss boosted trees, extra trees on
                "on clinical history. Columns and model sizes follow the public notebook Clinical Cox + Domain Ranks "
                "(kalidenaiarys) on the feature builder of Breasts and Hope (prvsiyan); the code and the equal "
                "weights are ours.")
+COMPACT_TEXT = "equal blend of ridge Cox, pair ranker, RMST pseudo-values and boosted AFT"
+PRETREATED_TEXT = ("patients whose earlier medicine has the documented setting \"other\", which we read as treatment "
+                   "for advanced disease")
 REGISTRY_TEXT = {
+    "ShiftCheckedRegistry": "Registry patients: " + COMPACT_TEXT + ". If a classifier can tell the registry patients "
+                            "in the test file from the training patients, the wider blend below is used instead.",
+    "HedgedRegistry": "Registry patients: half the compact blend (" + COMPACT_TEXT + "), half the wider blend below.",
+    "LeanRegistry": "Registry patients: three quarters the compact blend (" + COMPACT_TEXT + "), one quarter the "
+                    "wider blend below.",
     "RecipeBlend": "Registry patients: " + RECIPE_TEXT,
     "PanelBlend": "Registry patients: " + PANEL_TEXT,
     "ConstantRisk": "Registry patients: the same value for everyone. This file only measures the trial half "
@@ -42,6 +50,13 @@ REGISTRY_TEXT = {
                  "on every group of columns except visit counts.",
 }
 TRIAL_TEXT = {
+    "FlagCheckedTrial": "Trial patients: " + RECIPE_TEXT + " This applies if 15% to 45% of the trial patients are "
+                        + PRETREATED_TEXT + ". Otherwise the compact blend without study-protocol columns is used.",
+    "HedgedTrial": "Trial patients: half the compact blend without study-protocol columns, half this one: "
+                   + RECIPE_TEXT,
+    "LiftedRecipe": "Trial patients: " + RECIPE_TEXT + " Then half a standard deviation is added to the score of "
+                    + PRETREATED_TEXT + ". Published trial results put their extra risk at a log hazard ratio of "
+                    "about 0.50, and the blend's own score carries about half of that.",
     "RecipeBlend": "Trial patients: " + RECIPE_TEXT,
     "PanelBlend": "Trial patients: " + PANEL_TEXT,
     "CompactPanelBlend": "Trial patients: ridge Cox, Cox-loss boosted trees and extra trees on martingale "
