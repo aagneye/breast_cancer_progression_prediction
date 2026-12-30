@@ -193,3 +193,30 @@ def test_recipe_blend_is_the_equal_average_of_its_four_members(splits):
     got = predict(*splits, trial=RecipeBlend)
     np.testing.assert_array_equal(got[~trial], predict(*splits)[~trial])
     np.testing.assert_allclose(got[trial], expected)
+
+
+def _frames(splits):
+    from pfs99.features import build_features
+    train, test = splits
+    return (build_features(train), build_features(test), train["base"]["PROGRESSDAY"].to_numpy(),
+            train["base"]["PROGRESS"].to_numpy())
+
+
+def test_mixed_takes_the_share_of_its_second_blend(splits):
+    from pfs99.pipeline import Blend, Mixed, TrialBlend
+
+    class Quarter(Mixed):
+        parts, share = (TrialBlend, Blend), 0.25
+
+    F, G, t, e = _frames(splits)
+    one = np.zeros(len(G))
+    a, b = (normal_scores(part().fit(F, t, e).risk(G), one) for part in Quarter.parts)
+    assert np.abs(a - b).max() > 0.01
+    np.testing.assert_allclose(Quarter().fit(F, t, e).risk(G), 0.75 * a + 0.25 * b)
+
+
+def test_the_hedged_blends_mix_the_compact_blend_with_the_recipe():
+    from pfs99.pipeline import Blend, HedgedRegistry, HedgedTrial, LeanRegistry, RecipeBlend, TrialBlend
+    assert (HedgedRegistry.parts, HedgedRegistry.share) == ((Blend, RecipeBlend), 0.5)
+    assert (LeanRegistry.parts, LeanRegistry.share) == ((Blend, RecipeBlend), 0.25)
+    assert (HedgedTrial.parts, HedgedTrial.share) == ((TrialBlend, RecipeBlend), 0.5)

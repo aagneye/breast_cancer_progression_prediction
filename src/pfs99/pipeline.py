@@ -114,6 +114,34 @@ class PriorTrialBlend(TrialBlend):
     weights = {"prior_cox": 0.7, "aft": 0.3}
 
 
+class Mixed:
+    """Average of two blends on the normal-score scale. `share` is the weight of the second one."""
+    parts, share = (Blend, RecipeBlend), 0.5
+
+    def fit(self, F, time, event):
+        self.fitted = [part().fit(F, time, event) for part in self.parts]
+        return self
+
+    def risk(self, F):
+        one = np.zeros(len(F))
+        first, second = (normal_scores(part.risk(F), one) for part in self.fitted)
+        return (1 - self.share) * first + self.share * second
+
+
+class HedgedRegistry(Mixed):
+    """Half compact blend, half recipe. Our folds prefer the compact blend by 0.016 and the public leaderboard
+    prefers the recipe by 0.015; half-and-half gives up 0.003 in the folds."""
+
+
+class LeanRegistry(Mixed):
+    """A quarter of the recipe: level with the compact blend in our folds (0.6493 against 0.6491)."""
+    share = 0.25
+
+
+class HedgedTrial(Mixed):
+    parts = (TrialBlend, RecipeBlend)
+
+
 def predict(train, test, registry=Blend, trial=TrialBlend):
     """Risk for every test patient. The metric scores each study on its own, so each study has
     its own model and its own scale."""
