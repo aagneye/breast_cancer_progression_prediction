@@ -10,6 +10,11 @@ from .features import build_features
 from .models import MODELS, PANEL, TRIAL_BLOCKS, WIDE
 
 TRIAL = 1
+# Earlier medicine whose setting is documented as "other" (PTMEDSET = 3). We read it as treatment for advanced
+# disease: the records start years after the first diagnosis and end shortly before the study treatment.
+PRETREATED = "prior_med__advanced"
+# The published trial report puts such patients at about 29% of those still at risk on day 99.
+TRIAL_BAND = (0.15, 0.45)
 
 
 def load_split(root, name):
@@ -140,6 +145,38 @@ class LeanRegistry(Mixed):
 
 class HedgedTrial(Mixed):
     parts = (TrialBlend, RecipeBlend)
+
+
+class Lifted:
+    """Adds `lift` standard deviations to the score of patients treated before for advanced disease, after
+    blending. Published results put their extra risk at a log hazard ratio of about 0.50; `lift` is the part
+    of it that the blend's own score does not carry yet (research/reports/Trial half evidence and tuning
+    rules.md). Nothing is added when the share of such patients is far from what the trial should show."""
+    base, lift = RecipeBlend, 0.5
+
+    def fit(self, F, time, event):
+        self.model = self.base().fit(F, time, event)
+        return self
+
+    def risk(self, F):
+        score = normal_scores(self.model.risk(F), np.zeros(len(F)))
+        flagged = (F[PRETREATED] > 0).to_numpy()
+        if not TRIAL_BAND[0] <= flagged.mean() <= TRIAL_BAND[1]:
+            return score
+        return score + self.lift * flagged
+
+
+class LiftedRecipe(Lifted):
+    """The recipe's score carries 0.27 of the 0.50, and one standard deviation of it is worth 0.46."""
+
+
+class LiftedHedgedTrial(Lifted):
+    base, lift = HedgedTrial, 0.3
+
+
+class LiftedTrial(Lifted):
+    """The compact blend already carries 0.44 of the 0.50."""
+    base, lift = TrialBlend, 0.1
 
 
 def predict(train, test, registry=Blend, trial=TrialBlend):

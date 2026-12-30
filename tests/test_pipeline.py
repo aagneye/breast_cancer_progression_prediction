@@ -202,6 +202,12 @@ def _frames(splits):
             train["base"]["PROGRESS"].to_numpy())
 
 
+def _flag(G, share):
+    out = G.copy()
+    out["prior_med__advanced"] = (np.arange(len(G)) % 20 < share * 20).astype(float)
+    return out
+
+
 def test_mixed_takes_the_share_of_its_second_blend(splits):
     from pfs99.pipeline import Blend, Mixed, TrialBlend
 
@@ -220,3 +226,35 @@ def test_the_hedged_blends_mix_the_compact_blend_with_the_recipe():
     assert (HedgedRegistry.parts, HedgedRegistry.share) == ((Blend, RecipeBlend), 0.5)
     assert (LeanRegistry.parts, LeanRegistry.share) == ((Blend, RecipeBlend), 0.25)
     assert (HedgedTrial.parts, HedgedTrial.share) == ((TrialBlend, RecipeBlend), 0.5)
+
+
+def test_lifted_raises_patients_treated_before_for_advanced_disease_and_nobody_else(splits):
+    from pfs99.pipeline import Lifted, TrialBlend
+
+    class Half(Lifted):
+        base, lift = TrialBlend, 0.5
+
+    F, G, t, e = _frames(splits)
+    G = _flag(G, 0.3)
+    plain = normal_scores(TrialBlend().fit(F, t, e).risk(G), np.zeros(len(G)))
+    np.testing.assert_allclose(Half().fit(F, t, e).risk(G) - plain, 0.5 * (G["prior_med__advanced"] > 0))
+
+
+@pytest.mark.parametrize("share", [0.05, 0.8])
+def test_lifted_changes_nothing_when_the_share_of_such_patients_is_not_what_the_trial_should_show(splits, share):
+    from pfs99.pipeline import Lifted, TrialBlend
+
+    class Half(Lifted):
+        base, lift = TrialBlend, 0.5
+
+    F, G, t, e = _frames(splits)
+    G = _flag(G, share)
+    plain = normal_scores(TrialBlend().fit(F, t, e).risk(G), np.zeros(len(G)))
+    np.testing.assert_allclose(Half().fit(F, t, e).risk(G), plain)
+
+
+def test_the_lifts_are_the_published_effect_minus_what_each_blend_already_carries():
+    from pfs99.pipeline import HedgedTrial, LiftedHedgedTrial, LiftedRecipe, LiftedTrial, RecipeBlend, TrialBlend
+    assert (LiftedRecipe.base, LiftedRecipe.lift) == (RecipeBlend, 0.5)
+    assert (LiftedHedgedTrial.base, LiftedHedgedTrial.lift) == (HedgedTrial, 0.3)
+    assert (LiftedTrial.base, LiftedTrial.lift) == (TrialBlend, 0.1)
