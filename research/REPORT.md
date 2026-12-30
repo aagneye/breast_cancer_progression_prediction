@@ -296,6 +296,14 @@ A side result of `exp26.py`: every model ranks early events better. Version 3 sc
 
 **What this means for the final picks.** The two explanations lead to opposite choices for the registry half, and the public board cannot separate them, because every submission is scored on the same 201 patients. Kaggle counts the better of our two final picks. So the picks should differ in the registry half: one with the compact model that wins in our folds, one with the recipe that wins on the board. Both should share the same trial half.
 
+**More from the data on 30 December.**
+
+- **A half-and-half registry blend is a cheap hedge.** Share of the recipe in the registry blend, over 20 folds: 0% scores 0.6491, 25% 0.6493, 50% 0.6459, 100% 0.6327. Half-and-half gives up 0.003 in our folds and should keep a good part of the recipe's gain on the board.
+- **Patients treated before for advanced disease are the one group a trial can hold many more of.** `PTMEDSET` = 3 is documented only as "other". 27 training patients (2.4%) have it. Their records start a median of 3 years after first diagnosis and half end within 2 months before the study treatment, which fits therapy for advanced disease. The host has not confirmed this reading (topic 773866). Their hazard ratio is 1.85 alone, and 1.20 (compact blend) or 1.38 (recipe) is left over after the model's score, with wide intervals.
+- **An offset for that group never hurt in simulation** (`exp30.py`: 600 pseudo-trials of 346 patients, 32% drawn from the 27). Adding 1 SD to their score gains +0.004 (compact) and +0.015 (recipe) with outcomes as recorded, and +0.023 and +0.038 if earlier treatment shortens their time 1.8-fold, as the published trial results suggest. The 27 patients are reused many times, so the size is uncertain; the direction is not.
+- **No other documented group is clearly mis-ranked** (`exp31.py`): for 23 groups the leftover hazard ratio is between 0.88 and 1.26, none beyond 1.7 standard errors.
+- **Three de novo columns suggested by the literature did not help** (`exp33.py`: surgery with and without residual disease, radiotherapy before start): −0.0015 overall, −0.003 inside de novo patients.
+
 **Reading version 6: the two halves of version 3.** A file that gives every registry patient the same value scores exactly 0.5 on the registry half, so the trial half is 2 × score − 0.5. The method is from the public notebook [The Trial Half, Measured](https://www.kaggle.com/code/kagankoral/novartis-the-trial-half-measured). The printed 0.62 stands for 0.615 to 0.625:
 
 | Half of version 3 | Public C-index | Our own estimate before |
