@@ -309,3 +309,32 @@ def test_version_10_chooses_between_the_compact_blend_and_the_recipe_in_each_hal
     assert (ShiftCheckedRegistry.usual, ShiftCheckedRegistry.other) == (Blend, RecipeBlend)
     assert (FlagCheckedTrial.usual, FlagCheckedTrial.other) == (TrialBlend, RecipeBlend)
     assert ShiftChecked.threshold == 0.54 and FlagChecked.band == (0.15, 0.45)
+
+
+@pytest.mark.parametrize("thresholds, expected", [((2.0, 3.0), 0), ((0.0, 2.0), 1), ((0.0, 0.0), 2)])
+def test_shift_levels_ranks_with_the_blend_for_the_level_of_the_check(splits, thresholds, expected):
+    from pfs99.pipeline import Blend, ConstantRisk, ShiftLevels, TrialBlend
+
+    class Probe(ShiftLevels):
+        blends = (ConstantRisk, TrialBlend, Blend)
+
+    Probe.thresholds = thresholds
+    F, G, t, e = _frames(splits)
+    rows = F.iloc[:100]
+    np.testing.assert_array_equal(Probe().fit(F, t, e).risk(rows), Probe.blends[expected]().fit(F, t, e).risk(rows))
+
+
+def test_shift_levels_gives_everyone_the_same_value_when_the_rows_look_like_the_training_rows(splits):
+    from pfs99.pipeline import ShiftLevels
+    F, G, t, e = _frames(splits)
+
+    class Probe(ShiftLevels):
+        blends = ShiftLevels.blends[:1] * 3
+
+    assert len(set(Probe().fit(F, t, e).risk(F.iloc[:100]))) == 1
+    assert len(set(Probe().fit(F, t, e).risk(G.iloc[:6]))) == 1
+
+
+def test_version_11_reads_the_check_as_a_constant_the_compact_blend_or_the_recipe():
+    from pfs99.pipeline import Blend, ConstantRisk, RecipeBlend, ShiftLevels
+    assert ShiftLevels.blends == (ConstantRisk, Blend, RecipeBlend) and ShiftLevels.thresholds == (0.54, 0.60)

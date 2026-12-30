@@ -36,6 +36,9 @@ COMPACT_TEXT = "equal blend of ridge Cox, pair ranker, RMST pseudo-values and bo
 PRETREATED_TEXT = ("patients whose earlier medicine has the documented setting \"other\", which we read as treatment "
                    "for advanced disease")
 REGISTRY_TEXT = {
+    "ShiftLevels": "Registry patients: a measurement, not a final submission. They get the same value, the "
+                   "compact blend (" + COMPACT_TEXT + ") or the wider blend below, by how well a classifier "
+                   "tells them from the training patients.",
     "ShiftCheckedRegistry": "Registry patients: " + COMPACT_TEXT + ". If a classifier can tell the registry patients "
                             "in the test file from the training patients, the wider blend below is used instead.",
     "HedgedRegistry": "Registry patients: half the compact blend (" + COMPACT_TEXT + "), half the wider blend below.",
