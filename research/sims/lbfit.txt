@@ -1,0 +1,5 @@
+>= 0.725 279; >= 0.735 17; >= 0.745 9; >= 0.755 8; >= 0.775 8; >= 0.815 2; 
+fit mean 0.7038 sd 0.014 N 3979 counts {np.float64(0.68): np.int64(305), np.float64(0.69): np.int64(671), np.float64(0.7): np.int64(1037), np.float64(0.71): np.int64(1017), np.float64(0.72): np.int64(593), np.float64(0.73): np.int64(262), np.float64(0.74): np.int64(8)} fitted [ 277.  695. 1070. 1010.  586.  209.   46.]
+expected >= 0.735 52 z 2.2; expected >= 0.745 6.6 z 2.9; expected >= 0.755 0.52 z 3.6; expected >= 0.775 0.00076 z 5.1; expected >= 0.815 4.4e-12 z 7.9; 
+expected best of crowd 0.7547 99.9% 0.7744
+top8 counts [np.int64(15), np.int64(16), np.int64(18), np.int64(18), np.int64(21), np.int64(26), np.int64(27), np.int64(28)] median 19.5 | all median 6.0 | active(>=10) others n 1392 median 15.0 MWU vs active p 0.034 | teams with >=25 subs 201 their median score 0.72 max 0.82 | share of teams with >=15 subs that are >=.775: 8 / 804

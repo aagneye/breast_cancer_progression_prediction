@@ -1,0 +1,12 @@
+average-the-winners k,a,rounded= (15, 0.3, True) reps 1226 public gain 0.0111 +- 0.0002 q99 0.0259 private change -0.012
+average-the-winners k,a,rounded= (15, 0.3, False) reps 1226 public gain 0.0128 +- 0.0002 q99 0.0275 private change -0.012
+average-the-winners k,a,rounded= (15, 0.5, True) reps 1226 public gain 0.0035 +- 0.0003 q99 0.028 private change -0.0337
+average-the-winners k,a,rounded= (15, 0.5, False) reps 1226 public gain 0.0045 +- 0.0003 q99 0.0289 private change -0.0339
+average-the-winners k,a,rounded= (27, 0.3, True) reps 1226 public gain 0.0197 +- 0.0002 q99 0.0352 private change -0.0118
+average-the-winners k,a,rounded= (27, 0.3, False) reps 1226 public gain 0.0219 +- 0.0002 q99 0.0367 private change -0.0119
+average-the-winners k,a,rounded= (27, 0.5, True) reps 1226 public gain 0.0168 +- 0.0003 q99 0.0401 private change -0.0335
+average-the-winners k,a,rounded= (27, 0.5, False) reps 1226 public gain 0.0181 +- 0.0003 q99 0.0409 private change -0.0336
+greedy k,a,rounded= (15, 0.3) reps 1226 public gain 0.0016 +- 0.0001 q99 0.0148 private change -0.0029
+greedy k,a,rounded= (15, 0.5) reps 1226 public gain 0.0002 +- 0.0 q99 0.0076 private change -0.0008
+greedy k,a,rounded= (27, 0.3) reps 1226 public gain 0.0025 +- 0.0001 q99 0.0163 private change -0.004
+greedy k,a,rounded= (27, 0.5) reps 1226 public gain 0.0003 +- 0.0001 q99 0.0115 private change -0.0012

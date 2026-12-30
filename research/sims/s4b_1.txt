@@ -1,0 +1,16 @@
+probe,k,mix (0.6, 15, 0.15) reps 1666 public gain 0.009 q99 0.0174 private -0.0029
+probe,k,mix (0.6, 15, 0.25) reps 1666 public gain 0.0115 q99 0.0247 private -0.008
+probe,k,mix (0.6, 15, 0.35) reps 1666 public gain 0.011 q99 0.0293 private -0.0159
+probe,k,mix (0.6, 15, 0.45) reps 1666 public gain 0.0074 q99 0.0301 private -0.0267
+probe,k,mix (0.6, 27, 0.15) reps 1666 public gain 0.0132 q99 0.0217 private -0.0028
+probe,k,mix (0.6, 27, 0.25) reps 1666 public gain 0.0183 q99 0.0317 private -0.008
+probe,k,mix (0.6, 27, 0.35) reps 1666 public gain 0.0203 q99 0.0386 private -0.0159
+probe,k,mix (0.6, 27, 0.45) reps 1666 public gain 0.0192 q99 0.0413 private -0.0267
+probe,k,mix (1.0, 15, 0.15) reps 1666 public gain 0.0071 q99 0.0158 private -0.0029
+probe,k,mix (1.0, 15, 0.25) reps 1666 public gain 0.0087 q99 0.0221 private -0.0081
+probe,k,mix (1.0, 15, 0.35) reps 1666 public gain 0.0076 q99 0.0259 private -0.0161
+probe,k,mix (1.0, 15, 0.45) reps 1666 public gain 0.004 q99 0.0264 private -0.0269
+probe,k,mix (1.0, 27, 0.15) reps 1666 public gain 0.0107 q99 0.0195 private -0.0028
+probe,k,mix (1.0, 27, 0.25) reps 1666 public gain 0.0145 q99 0.0286 private -0.008
+probe,k,mix (1.0, 27, 0.35) reps 1666 public gain 0.0156 q99 0.0344 private -0.016
+probe,k,mix (1.0, 27, 0.45) reps 1666 public gain 0.0142 q99 0.0377 private -0.0268
