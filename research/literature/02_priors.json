@@ -1,0 +1,334 @@
+[
+  {
+    "name": "ecog_ge1",
+    "contrast": "ECOG 1 or higher vs 0",
+    "log_hr": 0.32,
+    "sd": 0.14,
+    "n_sources": 8,
+    "sources": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC11504203/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC13773643/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12941785/",
+      "https://doi.org/10.3390/curroncol33060365",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC10870119/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC6299082/",
+      "https://doi.org/10.1016/j.ejca.2023.113480",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC11194199/"
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "ecog_ge2_extra",
+    "contrast": "ECOG 2 or higher vs 1 (added on top of ecog_ge1)",
+    "log_hr": 0.2,
+    "sd": 0.2,
+    "n_sources": 3,
+    "sources": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC8053880/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12654086/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC11194199/"
+    ],
+    "confidence": "low"
+  },
+  {
+    "name": "grade3",
+    "contrast": "Histological grade 3 vs grade 1-2",
+    "log_hr": 0.25,
+    "sd": 0.07,
+    "n_sources": 6,
+    "sources": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12933627/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC10870119/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC6299082/",
+      "https://doi.org/10.1016/j.ejca.2023.113480",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC10392820/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12838554/"
+    ],
+    "confidence": "high"
+  },
+  {
+    "name": "n_met_sites_ge3",
+    "contrast": "3 or more metastatic sites vs 1-2",
+    "log_hr": 0.27,
+    "sd": 0.1,
+    "n_sources": 4,
+    "sources": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12933627/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC10870119/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC13773643/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12654086/"
+    ],
+    "confidence": "high"
+  },
+  {
+    "name": "tfi_le12",
+    "contrast": "Treatment-free interval 12 months or less (or relapse on adjuvant endocrine therapy) vs longer",
+    "log_hr": 0.45,
+    "sd": 0.18,
+    "n_sources": 7,
+    "sources": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC11319386/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12654086/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC11653472/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12948174/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12838554/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC11194199/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC8342589/"
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "de_novo_vs_late_recurrence",
+    "contrast": "De novo stage IV vs recurrent with treatment-free interval over 12 months (tfi_le12 must also be in the model)",
+    "log_hr": -0.05,
+    "sd": 0.12,
+    "n_sources": 7,
+    "sources": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12933627/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC10870119/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC13773643/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12505142/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12941785/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC6299082/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC11194199/"
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "time_since_dx_ge5y",
+    "contrast": "Recurrent patients: 5 years or more vs under 5 years from first diagnosis to advanced disease (tfi_le12 in the model)",
+    "log_hr": -0.15,
+    "sd": 0.13,
+    "n_sources": 3,
+    "sources": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12885767/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC13773643/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC6299082/"
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "prior_line_advanced",
+    "contrast": "Any prior systemic therapy for advanced disease (second line or later) vs first line",
+    "log_hr": 0.55,
+    "sd": 0.13,
+    "n_sources": 6,
+    "sources": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC13773643/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12885767/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC10392820/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12654086/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC8297817/",
+      "https://doi.org/10.1016/j.ejca.2023.113480"
+    ],
+    "confidence": "high"
+  },
+  {
+    "name": "prior_chemo_advanced",
+    "contrast": "Prior chemotherapy for advanced disease vs none (prior_line_advanced in the model)",
+    "log_hr": 0.2,
+    "sd": 0.17,
+    "n_sources": 5,
+    "sources": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC11319386/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC10392820/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC8297817/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC8342589/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC9073296/"
+    ],
+    "confidence": "low"
+  },
+  {
+    "name": "prior_chemo_adjuvant",
+    "contrast": "Prior (neo)adjuvant chemotherapy vs none",
+    "log_hr": 0.08,
+    "sd": 0.1,
+    "n_sources": 4,
+    "sources": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC11504203/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12885767/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC11653472/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC6299082/"
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "prior_radiotherapy",
+    "contrast": "Prior (adjuvant) radiotherapy vs none",
+    "log_hr": 0.08,
+    "sd": 0.12,
+    "n_sources": 3,
+    "sources": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC11504203/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12885767/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC11653472/"
+    ],
+    "confidence": "low"
+  },
+  {
+    "name": "prior_surgery",
+    "contrast": "Prior breast surgery vs none",
+    "log_hr": 0.0,
+    "sd": 0.15,
+    "n_sources": 0,
+    "sources": [],
+    "confidence": "low"
+  },
+  {
+    "name": "prior_therapy_best_response_pd",
+    "contrast": "Best response to prior advanced-disease therapy: progression vs response or stable disease",
+    "log_hr": 0.2,
+    "sd": 0.2,
+    "n_sources": 2,
+    "sources": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC8342589/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC5589600/"
+    ],
+    "confidence": "low"
+  },
+  {
+    "name": "prior_therapy_stopped_progression",
+    "contrast": "Last prior systemic therapy stopped for progression or relapse vs completed as planned",
+    "log_hr": 0.2,
+    "sd": 0.2,
+    "n_sources": 2,
+    "sources": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC8342589/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC5589600/"
+    ],
+    "confidence": "low"
+  },
+  {
+    "name": "fulvestrant_vs_ai",
+    "contrast": "Fulvestrant vs aromatase inhibitor partner (tfi_le12 and prior_line_advanced in the model)",
+    "log_hr": 0.12,
+    "sd": 0.11,
+    "n_sources": 5,
+    "sources": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC8498933/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC13773643/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC11319386/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC11504203/",
+      "https://doi.org/10.3390/curroncol33060365"
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "age_ge65",
+    "contrast": "Age 65 or older vs under 65",
+    "log_hr": -0.04,
+    "sd": 0.08,
+    "n_sources": 7,
+    "sources": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12933627/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC11504203/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC13773643/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12948174/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12885767/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC6299082/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC10870119/"
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "age_ge75_extra",
+    "contrast": "Age 75 or older vs 65-74 (added on top of age_ge65)",
+    "log_hr": -0.1,
+    "sd": 0.13,
+    "n_sources": 2,
+    "sources": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC13138180/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12175173/"
+    ],
+    "confidence": "low"
+  },
+  {
+    "name": "postmenopausal",
+    "contrast": "Postmenopausal vs pre/perimenopausal",
+    "log_hr": 0.05,
+    "sd": 0.1,
+    "n_sources": 8,
+    "sources": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC13773643/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12941785/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12654086/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC10392820/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12948174/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC11504203/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12885767/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC11653472/"
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "ethnicity_nonwhite",
+    "contrast": "Any documented non-white group vs white",
+    "log_hr": 0.0,
+    "sd": 0.14,
+    "n_sources": 2,
+    "sources": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC10870119/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC6299082/"
+    ],
+    "confidence": "low"
+  },
+  {
+    "name": "stage3_at_dx",
+    "contrast": "Recurrent patients: stage III vs I-II at first diagnosis",
+    "log_hr": 0.1,
+    "sd": 0.15,
+    "n_sources": 1,
+    "sources": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC11653472/"
+    ],
+    "confidence": "low"
+  },
+  {
+    "name": "locally_advanced_only",
+    "contrast": "Locally advanced without distant metastasis vs metastatic",
+    "log_hr": -0.15,
+    "sd": 0.25,
+    "n_sources": 0,
+    "sources": [],
+    "confidence": "low"
+  },
+  {
+    "name": "comorbidity_high",
+    "contrast": "Heavy comorbidity burden (Charlson 3 or more, or top quintile of history count) vs lower",
+    "log_hr": 0.1,
+    "sd": 0.12,
+    "n_sources": 4,
+    "sources": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12505142/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12654086/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12175173/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC13101646/"
+    ],
+    "confidence": "low"
+  },
+  {
+    "name": "bmi_per5",
+    "contrast": "Baseline BMI, per +5 kg/m2",
+    "log_hr": -0.04,
+    "sd": 0.06,
+    "n_sources": 4,
+    "sources": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC8023855/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC11319386/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12800960/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12941785/"
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "polypharmacy_ge5",
+    "contrast": "5 or more concomitant medications vs fewer",
+    "log_hr": 0.08,
+    "sd": 0.14,
+    "n_sources": 1,
+    "sources": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12654086/"
+    ],
+    "confidence": "low"
+  }
+]
