@@ -1,6 +1,6 @@
 # What we know, and how we plan to win
 
-State on 29 December 2026. This is the page to read first. It condenses ten literature reviews, a [research report on fixing the models](reports/Survival%20model%20drawbacks%20and%20fixes.md), the discussion forum, 24 public notebooks and the full leaderboard. The section "What the real data shows" holds our own results. Other numbers come from papers, the forum, our simulations or other people's notebooks. **Every full submission shows 0.69 (median 0.70). Version 3 is still the best. A measurement on 29 December split its score: about 0.74 on trial patients and 0.65 on registry patients. A trial model built after a public recipe (version 7) did not beat it; see "Submission log".** Three findings of 28 December matter most. About 170 variants and six new literature reviews have not produced a model that beats version 3 in our own tests (see "How each ranker works, and where it fails"). A public notebook now shows how scores near 0.80 are made: by rebuilding outcomes from the leaderboard itself, which its authors expect to fail in the final ranking. And the public notebooks at 0.73 to 0.74 fit their weights to public scores (see "How to read the scores above 0.75").
+State on 30 December 2026. This is the page to read first. It condenses ten literature reviews, a [research report on fixing the models](reports/Survival%20model%20drawbacks%20and%20fixes.md), the discussion forum, 24 public notebooks and the full leaderboard. The section "What the real data shows" holds our own results. Other numbers come from papers, the forum, our simulations or other people's notebooks. **Our best public score is 0.71 (version 9, about 0.707 before rounding; median 0.70). Versions 1 to 7 showed 0.69. Version 9 uses our own copy of a public recipe with many more columns in both halves. Our own folds rank that recipe 0.016 below version 3 on registry patients, so the leaderboard and our folds disagree; see "Reading versions 8 and 9".** Three findings of 28 December matter most. About 170 variants and six new literature reviews have not produced a model that beats version 3 in our own tests (see "How each ranker works, and where it fails"). A public notebook now shows how scores near 0.80 are made: by rebuilding outcomes from the leaderboard itself, which its authors expect to fail in the final ranking. And the public notebooks at 0.73 to 0.74 fit their weights to public scores (see "How to read the scores above 0.75").
 
 ## The problem in four sentences
 
@@ -248,6 +248,8 @@ This agrees with the literature: five benchmarks found no reliable gain ([review
 | 29 Dec 2026 | 5 | Both halves: the four rankers on every column group except visit counts (`--registry WideBlend --trial WideBlend`) | 0.69 | 3,241 of 4,671, so not better than version 3 |
 | 29 Dec 2026 | 6 | Measurement only: every registry patient gets the same value, trial half as version 3 (`--registry ConstantRisk`) | 0.62 | Not a candidate |
 | 29 Dec 2026 | 7 | Trial half: panel blend after a public recipe (`--trial PanelBlend`), registry half as version 3 | 0.69 | Place unchanged, so not better than version 3 |
+| 30 Dec 2026 | 8 | Trial half: closer copy of the public recipe (`--trial RecipeBlend`), registry half as version 3 | 0.70 | 2,963 of 4,954; passed 388 teams that submitted nothing new |
+| 30 Dec 2026 | 9 | Both halves: the same recipe (`--registry RecipeBlend --trial RecipeBlend`) | **0.71** | 2,056 of 4,955; passed 906 more |
 
 **Read the place, not only the score.** Kaggle ranks by the unrounded score (topic 772003). Teams that submit nothing new keep their score, so passing them means that ours rose. `research/experiments/exp10.py` turns our place into an estimate:
 
@@ -259,10 +261,40 @@ This agrees with the literature: five benchmarks found no reliable gain ([review
 | 4 | not above 0.6949 | 0 |
 | 5 | between 0.685 and 0.6949 | 0 |
 | 7 | between 0.685 and 0.6949 | 0 |
+| 8 | 0.6993 | 388 |
+| 9 | 0.7066 | 906 |
 
 **Reading version 3.** Only the trial half changed, so the gain of 0.006 means about 0.013 in the C-index of the trial patients. Between two models this alike, luck moves the total score by about 0.003 (one standard deviation, from resampling registry patients in groups of 121, our estimate of the public trial patients). The gain is about twice that and agrees with our own tests, which also favoured version 3. That is a good sign, not proof. The leaderboard shows only our best score, so a worse version would leave our place unchanged.
 
 **Reading version 4.** It did not beat version 3: we passed none of the teams that submitted nothing new. The leaderboard does not show how far below it is. The new mix had led our own tests only by a margin within noise, so this is no surprise. Version 3 stays the default.
+
+**Reading versions 8 and 9: the leaderboard and our folds disagree.** Only one half changed at a time, so each step can be read on its own.
+
+| Step | Change in the total score | Same change in that half's C-index | What our folds predict for registry patients |
+|---|---|---|---|
+| Version 3 to 8: recipe for trial patients | +0.0044 | +0.009 on about 121 public trial patients | no trial patients to test on |
+| Version 8 to 9: recipe for registry patients | +0.0073 | +0.015 on about 201 public registry patients | −0.016 (standard error 0.004) |
+
+With these readings version 9 scores about 0.75 on the public trial patients and 0.665 on the public registry patients. Each number is uncertain by about 0.01.
+
+Could luck explain the registry step? We drew 201 training patients at random 4,000 times and scored both rankings on each draw (`exp27.py`). The recipe came out 0.0165 behind on average, with a spread of 0.0154 (one SD). A gain of +0.015 or more appeared in 2.3% of the draws. So either the 201 public registry patients are a lucky draw of about 1 in 45, or the hidden registry patients differ from the training patients in a way that favours wide models. The trial step is only 0.4 SD of its own noise and proves little.
+
+Other teams report the same on the same public patients, so their reports are not independent evidence: "a better local score went with a worse public score every time" (topic 774418), and a blend of five narrow models that loses in folds (0.642 against 0.658) but gains on the board (0.68 to 0.71, topic 774273).
+
+What we ruled out with our own data on 30 December:
+
+| Possible reason | Test | Result |
+|---|---|---|
+| The board counts mostly early events | Score the cached fold predictions on events up to 3, 6, 12, 24, 36 months only (`exp26.py`) | The recipe is behind at every horizon, by 0.017 to 0.027 |
+| The recipe wins in some patient group | C-index inside eight groups (`exp26.py`) | Behind in all eight, including patients with all visit tables filled |
+| The recipe gains more from the extra 229 training patients it gets on Kaggle | Fit on 458, 688 and 917 patients (`exp28.py`) | It gains a little more per doubling (0.020 against 0.014), which closes 0.003 of the gap of 0.016 |
+| The file order or the patient ID carries information | Rank correlation with outcome and follow-up (`exp27.py`) | None (all below 0.01) |
+| The same patient appears twice | Exact matches on dates, height and weight (`exp27.py`) | None |
+| A model for the trial should learn only from early events | Cut the training outcomes at 6, 12 and 24 months (`exp29.py`) | Worse: −0.016, −0.005 and −0.001 for the blend |
+
+A side result of `exp26.py`: every model ranks early events better. Version 3 scores 0.715 on events in the first 3 months after day 99, 0.686 up to one year and 0.649 over all follow-up. A study with shorter follow-up therefore shows a higher C-index for the same model. This may be part of why the trial half scores 0.74.
+
+**What this means for the final picks.** The two explanations lead to opposite choices for the registry half, and the public board cannot separate them, because every submission is scored on the same 201 patients. Kaggle counts the better of our two final picks. So the picks should differ in the registry half: one with the compact model that wins in our folds, one with the recipe that wins on the board. Both should share the same trial half.
 
 **Reading version 6: the two halves of version 3.** A file that gives every registry patient the same value scores exactly 0.5 on the registry half, so the trial half is 2 × score − 0.5. The method is from the public notebook [The Trial Half, Measured](https://www.kaggle.com/code/kagankoral/novartis-the-trial-half-measured). The printed 0.62 stands for 0.615 to 0.625:
 
