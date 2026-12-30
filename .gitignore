@@ -1,0 +1,9 @@
+.venv/
+data/
+research/raw/
+outputs/
+__pycache__/
+.pytest_cache/
+*.pyc
+external/
+.venv-fm/

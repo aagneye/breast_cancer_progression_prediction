@@ -1,0 +1,11 @@
+[project]
+name = "pfs99"
+version = "0.1.0"
+description = "Day-99 landmark risk ranking for the Novartis breast cancer progression competition"
+requires-python = ">=3.11"
+dependencies = ["numpy", "pandas", "scipy", "scikit-learn", "xgboost", "lightgbm", "catboost"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "tests"]
+testpaths = ["tests"]
+addopts = "-q"
