@@ -250,26 +250,6 @@ class RecipeWithoutAge(Without):
     """Trial half of the age test."""
 
 
-class ShiftLevels:
-    """Measurement only (version 11): the registry half is a constant, the compact blend or the recipe, by how
-    well a classifier tells the rows to rank from the training rows. With the recipe for trial patients these
-    print 0.62, 0.70 and 0.71, which version 10 could not separate. Never a final submission."""
-    blends, thresholds, min_rows = (ConstantRisk, Blend, RecipeBlend), (0.54, 0.60), 50
-
-    def fit(self, F, time, event):
-        self.train = F
-        self.fitted = [blend().fit(F, time, event) for blend in self.blends]
-        return self
-
-    def level(self, F):
-        if len(F) < self.min_rows:
-            return 0
-        return int(np.searchsorted(self.thresholds, shift_auc(self.train, F), side="right"))
-
-    def risk(self, F):
-        return self.fitted[self.level(F)].risk(F)
-
-
 def predict(train, test, registry=Blend, trial=TrialBlend):
     """Risk for every test patient. The metric scores each study on its own, so each study has
     its own model and its own scale."""

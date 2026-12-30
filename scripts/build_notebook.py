@@ -40,9 +40,6 @@ REGISTRY_TEXT = {
                        "the wider blend named below (ridge Cox, Cox-loss boosted trees, extra trees on residuals, "
                        "a booster on clinical history). If a classifier can tell the registry patients in the "
                        "test file from the training patients, the two are mixed half and half.",
-    "ShiftLevels": "Registry patients: a measurement, not a final submission. They get the same value, the "
-                   "compact blend (" + COMPACT_TEXT + ") or the wider blend below, by how well a classifier "
-                   "tells them from the training patients.",
     "ShiftCheckedRegistry": "Registry patients: " + COMPACT_TEXT + ". If a classifier can tell the registry patients "
                             "in the test file from the training patients, the wider blend below is used instead.",
     "HedgedRegistry": "Registry patients: half the compact blend (" + COMPACT_TEXT + "), half the wider blend below.",
