@@ -1,0 +1,380 @@
+# What we know, and how we plan to win
+
+State on 29 December 2026. This is the page to read first. It condenses ten literature reviews, a [research report on fixing the models](reports/Survival%20model%20drawbacks%20and%20fixes.md), the discussion forum, 24 public notebooks and the full leaderboard. The section "What the real data shows" holds our own results. Other numbers come from papers, the forum, our simulations or other people's notebooks. **Every full submission shows 0.69 (median 0.70). Version 3 is still the best. A measurement on 29 December split its score: about 0.74 on trial patients and 0.65 on registry patients. A trial model built after a public recipe (version 7) did not beat it; see "Submission log".** Three findings of 28 December matter most. About 170 variants and six new literature reviews have not produced a model that beats version 3 in our own tests (see "How each ranker works, and where it fails"). A public notebook now shows how scores near 0.80 are made: by rebuilding outcomes from the leaderboard itself, which its authors expect to fail in the final ranking. And the public notebooks at 0.73 to 0.74 fit their weights to public scores (see "How to read the scores above 0.75").
+
+## The problem in four sentences
+
+We rank breast cancer patients on ribociclib by how soon their disease will get worse, using only the first 99 days of treatment. The score is a C-index: the share of patient pairs we put in the right order, where 0.5 is a coin flip and 1.0 is perfect. Half the score comes from routine-care patients (the "registry"), half from clinical trial patients. **The training data holds only registry patients, so half the score comes from a group we have no answers for.**
+
+## What decides this competition
+
+1. **The trial half is where teams differ.** Teams that probed the leaderboard read about 0.66 on the registry half and 0.74 to 0.76 on the trial half. Registry cross-validation is stuck near 0.63 to 0.66 for almost everyone.
+2. **A likely blind spot in the training data.** In the published trial that most resembles this one (RIBECCA), about 32% of patients had already been treated for advanced disease. Their disease worsened after a median of 8.8 months, against 21.8 months for first-line patients. The matching registry study (RIBANNA) excluded such patients. Our data fits this: only 27 of 1,146 training patients had earlier therapy for advanced disease, too few for a model to learn from well. The documented column `PTMEDSET` shows who they are. That these are the actual source studies is our assumption; the host has not said so.
+3. **Simple models travel better.** In the closest published test (trained on real-world patients, tested on a trial), boosted trees won at home (0.721 against 0.710) and fell behind ridge Cox on the trial (0.660 against 0.675, with overlapping error bars). Prostate DREAM, a contest with the same kind of shift, was won by a group of penalised Cox models.
+4. **The public leaderboard is mostly noise at our scale.** One score carries an error of about ±0.02. Two versions of a similar model can be compared more closely, but only by place, not by the printed score (see "Submission log").
+5. **Rule compliance can decide who gets paid.** The host has ruled that masked columns must not be given a guessed meaning. Most public notebooks at 0.72 to 0.73 do exactly that.
+
+## Flaws and anomalies, and what we do about each
+
+| Issue | Why it matters | Our answer |
+|---|---|---|
+| No trial patients in training | Local scores say nothing about half the metric | A separate trial model, plus shift tests used only to reject fragile ideas |
+| 60 columns are all zero in training but active in the trial | No model can learn them | Ignored, unless a documented column has a well-supported published effect |
+| Trial and registry record things differently (visits, side-effect counts, scans) | A model can learn clinic habits instead of disease | Visit counts, side-effect counts and medication counts never reach the trial model |
+| Registry cross-validation and leaderboard disagree | People tune for months on noise | Fixed rule: accept a registry change only above a set gain (see below) |
+| De novo patients (cancer already spread at diagnosis) are a third of the data and hardest to rank, C about 0.58 | Untapped room on the registry half | Tracked as its own group in every run |
+| Undated columns (`SAECOUNT`, `CTCCOUNT`, `CMCOUNT`, dose action) might count past day 99 | That would leak the outcome in training and fail on the test set | Checked: no sign of it. `SAECOUNT` has an unexplained link to shorter follow-up among censored patients (−0.27), so it stays out of the trial model |
+| `HISTGRAD` = 99 means unknown | Read as a number, it wrecks the feature | Handled |
+| Tumour markers, blood tests and the first scan are not identifiable in the data | They are the strongest early signals doctors use | Nothing to do; this limits everyone's score |
+| 13 teams at 0.76 to 0.83 on 28 December, while the crowd stops at 0.73 | Probably a fault in the hidden trial files or a leaderboard trick, see the next section | We use neither |
+
+## How to read the scores above 0.75
+
+**Update, evening of 28 December: one method is now public.** The notebook [LB 0.80 by reading the leaderboard (overfit)](https://www.kaggle.com/code/ukiyois/lb-0-80-by-reading-the-leaderboard-overfit) appeared on 28 December (last run at 15:49 UTC). We have read its text and have not run it. What its authors state:
+
+- It rebuilds 285 versions of public notebooks and uses 304 of their printed public scores. Each printed score is a measurement of the order in which the public patients progressed. A sampler works that order out and ranks the patients by it.
+- It uses no outcome of a test patient and no outside data. It scored 0.80 on the public board, enough for 6th place on 28 December.
+- The gain belongs to the roughly 320 public patients only. The authors expect about 0.67 on the private board, below an ordinary public notebook. That figure comes from their simulations and is not measured.
+- They call blend weights solved from public scores a mild form of the same thing.
+
+The public notebooks now at 0.73 to 0.74 do the mild form. [One of them](https://www.kaggle.com/code/areebbb/novartis-what-survives-distribution-shift-0-74) says that its solver estimates each ranking's weight from earlier public scores, that some weights are negative, and that this risks overfitting to the public patients. In their own 5-fold tests on registry patients these notebooks report 0.640 to 0.645. Ours scores 0.649 on our folds. The folds differ, so the comparison is rough, but it gives no sign that their models are better than ours.
+
+**What follows for us.** The public rank says little here. Kaggle picks a team's two best public scores as its final submissions unless the team chooses by hand, so we must choose by hand. The explanations below were written before this notebook appeared; a fault in the hidden files is still neither shown nor ruled out.
+
+**They probably do not come from better models.** Participants discuss two explanations: a fault in the hidden trial files, or a trick that uses feedback from the public leaderboard. Neither is proven, and the host has not commented. Its last forum reply was on 23 December. What we know:
+
+- With 0.66 on the registry half, a total of 0.82 needs 0.98 on the trial half. The host's own study reached 0.728 at best, pooled over a registry and a trial, and included variables that are masked for us. Models using gene data reached 0.727.
+- Six teams gained 0.04 to 0.07 within one to three submissions, for example from 0.71 to 0.78. Of the 877 teams at 0.71 or more that submitted again in the same two days, 99% gained 0.02 or less (topic 773131).
+- Luck does not explain it. Among 4,262 equally good teams, the best would land only 0.02 to 0.04 above the crowd.
+- One participant has announced a public notebook above 0.76 for 29 December and calls its source a data leak. The same person later wrote that the method needs a self-trained model and works better the more that model overfits the leaderboard (topic 773131). That sounds more like a leaderboard trick, and such a gain would probably not carry over to the private score.
+
+What participants report having checked: no visit or history record in the hidden files is dated after day 99, and ranking trial patients by low side-effect and medication totals lowered a score from 0.71 to 0.65. Still open: records whose date was removed, and the order of rows or IDs.
+
+**Our position: do not build on either.** The host can correct the files and rescore everyone, and it can disqualify practices it considers unfair (Section C(8)(d) of the rules). Our visit features skip records without a date, so they do not depend on that suspected fault. We have not tried to find or use a fault or a trick. Whether to change this position is a decision for the team, best taken after the host has answered.
+
+## Should we fine-tune a big model from Google, Amazon or NVIDIA?
+
+**No.** We have 1,146 patients, and fine-tuning hurts at this size: in the largest comparison it cut one leading model from 0.849 to 0.755 accuracy on small tables. Above about 700 training rows, these models gain almost nothing over a good classical model.
+
+Licences also rule out the best-known names, because the sponsor must be able to use the winning solution in its business.
+
+| Verdict | Models |
+|---|---|
+| Tested as an extra voter without fine-tuning, no useful gain | SurvivalPFN v0.1 (Apache-2.0), Amazon Mitra v1 and v2 (Apache-2.0) |
+| Maybe later | TabICL v2 (BSD-3), NVIDIA Kumo Tabular (OpenMDW) |
+| Not allowed: non-commercial licence | TabPFN 2.5 and later, Google TabFM, TimesFM 3.0, LimiX-2, EXAONE Tabular, MOTOR, CLMBR |
+| Skip | Medical language models: masked columns take away the meaning they need |
+
+Measured gain from the first row: at most 0.002 on either half, within noise. Our bar was 0.007. The "maybe later" models are of the same kind, so we do not expect more from them.
+
+## The model we built
+
+| | Registry patients | Trial patients |
+|---|---|---|
+| Main model | Equal average of four different rankers: ridge Cox, pair ranker, RMST model, shallow boosted trees | The same four rankers, trained separately |
+| Features | Disease, treatment history, fitness, masked codes as plain numbers, side-effect counts | The same without anything that reflects how the study records data |
+
+**We no longer use published effects.** Version 1 did: its trial model started from hazard ratios in the literature for four documented factors. Version 2 showed that they barely change the ranking (see the submission log), and the host has not confirmed that they are allowed. The code is kept as `PriorTrialBlend`.
+
+**Why the trial half has four rankers.** All numbers come from registry patients, on 20 folds not used before. "Held-out groups" is the average over seven kinds of patient that the model never saw in training, such as de novo patients or patients over 70. It is our closest stand-in for the trial.
+
+| Trial model | C-index in folds | C-index on held-out groups | Rank correlation with version 2 |
+|---|---|---|---|
+| Version 2: 70% Cox, 30% trees | 0.6466 | 0.6250 | 1 |
+| **Equal average of four (now used)** | **0.6481** | **0.6292** | 0.987 |
+| Equal average of four without the masked codes | 0.6256 | 0.6008 | 0.885 |
+
+The gain is small: better in 13 of 20 folds and 6 of 7 groups, and within noise in the folds. The one group where it was slightly worse is the one meant to resemble the trial (0.646 against 0.647). We took it because equal shares need no tuning and because it removes the published effects. It ranks patients almost like version 2, yet on the leaderboard it came out about 0.006 ahead (see the submission log).
+
+**Why side-effect counts and dose changes stay out of the trial half.** Adding them helped the 466 training patients with at least one empty visit table (+0.006) but not the 680 with all tables filled (−0.002). Both differences are within noise. They still suggest that these columns partly describe how well a clinic keeps records, and a trial keeps complete ones.
+
+## How each ranker works, and where it fails
+
+All four rankers turn about 60 numbers per patient into one risk score. They differ in what they are trained to get right. The C-index column is each ranker on its own, on 20 folds (`exp12.py`).
+
+| Ranker | How it learns | Its drawback on our data | C-index |
+|---|---|---|---|
+| Ridge Cox | Gives every column one weight. Each time a patient progresses, the weights move so that this patient scores higher than everyone still stable. "Ridge" pulls all weights towards zero so that a noisy column does little harm. | One fixed effect per column, for every patient and every year. It keeps all 62 columns, although many carry no signal. | 0.641 |
+| Pair ranker | Takes every pair of patients where we know who progressed first, and is trained to score that patient higher. This is the competition metric itself. It also sees products of two columns. | It ranks almost like the Cox model (rank correlation 0.95), so it adds little. Early progressions take part in the most pairs and dominate the training. | 0.639 |
+| RMST model | Replaces each outcome by "time without progression in the first 1, 2 and 3 years", with a correction for records that stop early. Then it fits an ordinary regression: a linear model plus random trees. | The corrected targets are noisy. It fits the training patients far better than new ones (0.731 against 0.645). | 0.645 |
+| Boosted trees | Builds 300 small trees of two yes/no questions. Each tree corrects the errors of those before it. A record that stops early counts as "at least this long". | It assumes that the spread of progression times has one fixed shape. It is the ranker most sensitive to its settings. | 0.648 |
+| Equal blend | Averages the four rankings. | A blend gains only when its members make different mistakes. Ours mostly agree (rank correlations 0.87 to 0.95), so the blend is only 0.001 above its best member. | 0.649 |
+
+**All four share the same weak spots.** No ranker is good where another is bad, which is why swapping rankers changes so little.
+
+| Where | C-index of the blend | Share of all ranking errors |
+|---|---|---|
+| Pairs where the first progression came in year 1 | 0.685 | 51% |
+| First progression in year 2 | 0.611 | 30% |
+| First progression later | 0.589 | 19% |
+
+| Kind of patient | Patients | C-index inside the group |
+|---|---|---|
+| Two youngest age groups | 364 | 0.604 |
+| No treatment history on record | 331 | 0.609 |
+| De novo (advanced at first diagnosis) | 393 | 0.614 |
+| ECOG 1 or higher | 500 | 0.634 |
+| Recurrent disease | 699 | 0.655 |
+| Two oldest age groups | 439 | 0.660 |
+
+Three more measurements say what kind of problem this is:
+
+- **The clues fade with time.** One standard deviation of risk score multiplies the hazard by 2.04 in year 1 and by 1.47 afterwards. What we know at day 99 says a lot about the next year and much less about later years.
+- **The model is short of patients, not of flexibility.** With 229 training patients the blend scores 0.618, with 458 0.633, with 688 0.641 and with 917 0.647. The curve is still rising. Each ranker fits its training patients 0.04 to 0.09 better than new ones.
+- **Nothing obvious is left in the columns we use.** After the blend's score, no missing-value flag and no curved effect of any column predicts progression beyond what chance produces (43 columns tested, one at p = 0.03).
+
+**What we tried against these weak spots (28 December).** About 100 variants, `exp13.py` to `exp22.py`, on the same 20 folds. A variant needed +0.003 on the blend to earn a confirmation run, and a group of new columns +0.005. Each idea came from the measurements above or from the six literature reviews in [the research report](reports/Survival%20model%20drawbacks%20and%20fixes.md).
+
+| Idea | Why it might help | Change in the blend's C-index |
+|---|---|---|
+| A second model only for patients still stable after one year | Late progressions are ranked worst | −0.013 inside that group, worse in 18 of 20 folds |
+| A separate model for each weak group | A group may follow its own rules | −0.001 to −0.010 inside each group |
+| Rankers whose effects may change with time (period hazard trees, horizon classifiers) | The clues fade with time | −0.001 to +0.001 as a fifth voter |
+| Cox with each progression weighted the way the C-index counts it | Trains on what is scored | 0.000 |
+| RMST with other horizons (3 years only, 2 and 3, 1 to 4) | The first year may count too much | 0.000 |
+| Fourteen more rankers as a fifth voter: CatBoost and XGBoost Cox trees, other AFT shapes, forests, elastic net, trees trained on pairs and others | More different opinions | −0.001 to +0.002 |
+| Trees trained on pairs in place of the pair ranker | A pair ranker that differs more from Cox | +0.002, better in 16 of 20 folds |
+| Five fits on 80% of the patients, averaged | The model is short of patients | −0.002 to +0.001 |
+| Five random seeds, averaged | The same | 0.000; the seed moves the blend by only 0.0003 |
+| All 18 rankings with equal votes | No picking at all | +0.001 |
+| 29 more columns from the earlier-medicines table | History is the strongest group | 0.000 |
+| Weak column groups with a much stronger penalty instead of leaving them out | Keep a little of their signal | −0.007 to +0.002 for the single model |
+| Yes/no columns left unscaled in the Cox model | Rare flags are stretched by scaling | −0.005 to 0.000 |
+| Eight interactions from medical papers on young, de novo and ECOG 1+ patients | Evidence aimed at the weak groups | −0.005 to 0.000 |
+| Trees that may only raise risk with grade, ECOG, number of sites and earlier advanced treatment | Protection for the trial half | 0.000 in folds and on held-out groups |
+
+**The one result that looked good did not survive a fair test.** Of about 25 swaps, the best replaced ridge Cox by a sparser linear model and the pair ranker by CatBoost AFT trees: 0.6538 against 0.6491, better in all 20 folds. That number is flattered, because the swap was picked from many on the same patients. So we repeated the picking inside each training fold and scored only patients who had no part in it (`exp17.py`, 10 folds).
+
+| | Where the blend was picked | On patients who had no part in the picking |
+|---|---|---|
+| Gain over the current four | +0.006 | **+0.001** (standard error 0.004; 6 folds won, 4 lost) |
+
+A different blend was picked in nearly every fold. The same test for the trial half, on the seven held-out patient groups, gave −0.001 (`exp18.py`). The swap may still be worth a little, but this data cannot show it, so the four rankers stay.
+
+**The research says the same.** The reviews cover Cox penalties and fading effects, pair losses, pseudo-value targets, tree ensembles, blending, and clinical predictors in the weak groups. Their common findings:
+
+- At about 1,000 patients, Cox, pair losses, pseudo-value models, forests and boosted trees end within about 0.01 of each other, with no steady winner.
+- No published study shows that modelling fading effects raises Harrell's C, the metric used here. Published gains are on a different C-index that lets the ranking change over time.
+- Our blend is already where theory puts four rankers that agree this much. A fifth must be as accurate and far more different (rank correlation 0.80 or less) to add 0.005.
+- Almost nothing is published on what predicts progression inside young, de novo or ECOG 1+ patients on this kind of drug. Early progression seems driven by tumour biology that our columns do not hold.
+
+**What this means.** The limit is the information in the columns, not the choice of model. The model trained on all 1,146 patients is probably 0.003 to 0.005 better than these fold numbers, because folds train on only 917. That holds for every team. The stopping of records is hardly predictable from the columns (C-index 0.567), so it does not distort the training much.
+
+## What the real data shows
+
+Data checks (`scripts/audit.py`): the files match the description, no patient appears twice, and no dated record falls after day 99.
+
+**Cross-validation on routine-care patients.** This covers only half of the competition score.
+
+| Model | C-index | Against plain Cox |
+|---|---|---|
+| Registry blend | **0.649** | +0.0095, better in 15 of 15 folds |
+| Boosted trees alone | 0.649 | +0.0088, 11 of 15 |
+| Trial blend of version 1, scored on registry patients | 0.645 | +0.0051, 10 of 15 |
+| Plain ridge Cox | 0.640 | |
+
+Other teams report 0.625 to 0.666 with their own folds, so we are in the normal range, not ahead.
+
+**The published effects agree with our data.** This is the best support so far for the trial model. It does not prove that the effects hold in the trial.
+
+| Factor | Patients | Published hazard ratio | In our training data (95% interval) |
+|---|---|---|---|
+| Earlier therapy for advanced disease | 27 | 1.73 | 1.90 (1.21 to 2.99) |
+| Relapse within a year of adjuvant therapy | 227 | 1.57 | 1.68 (1.40 to 2.02) |
+| ECOG 1 or higher | 500 | 1.49 | 1.35 (1.15 to 1.59) |
+| Grade 3 | 282 | 1.28 | 1.28 (1.07 to 1.53) |
+
+The trial model does not count earlier therapy twice: the leftover hazard ratio after the model is 1.16 (0.74 to 1.83).
+
+**What the routine-care model relies on.** We shuffled one group of columns at a time between held-out patients and measured how far the C-index fell (10 folds, `exp11.py`).
+
+| Group of columns | Loss when shuffled |
+|---|---|
+| Earlier medicines, radiation and surgery | 0.061 |
+| Masked codes | 0.043 |
+| The cancer itself: grade, stage, time since diagnosis, number of sites | 0.016 |
+| Activity level (ECOG) | 0.010 |
+| Age group and menopause | 0.009 |
+| Side-effect totals and dose changes | 0.004 |
+| Therapy columns (`THERAPY1` to `THERAPY5`) | −0.002 |
+
+A large loss shows that the model uses the group. It does not show that the group makes the disease worse.
+
+**What we tried and rejected.** More than 70 variants up to the morning of 28 December, none above the bar (0.005 for features, 0.007 for a new model type). About 100 more from the same evening are in "How each ranker works, and where it fails". The first screen used 5 folds, the confirmation 20 fresh ones. Scripts are in `research/experiments/`.
+
+| Idea | Change in C-index |
+|---|---|
+| Add detailed side-effect and medication counts | −0.012 |
+| Add questionnaire scores | −0.008 |
+| Add vital signs | −0.004 |
+| Add ECG or visit counts | +0.001 |
+| Student-t survival model added to the blend | −0.001 |
+| Boosting on top of a linear model, added to the blend | 0.000 |
+| Extra terms for de novo patients or treatment history | −0.002 to 0.000 |
+| SurvivalPFN as a fifth voter, equal share | Trial blend −0.001 (better in 7 of 20 folds), registry blend −0.001 (9 of 20) |
+| SurvivalPFN at 35%, the share used in public notebooks | Trial blend −0.002 (7 of 20), registry blend −0.003 (8 of 20) |
+| Amazon Mitra v1 as a fifth voter, equal share | Trial blend below +0.001 (11 of 20), registry blend below +0.001 (12 of 20) |
+| Amazon Mitra v2 as a fifth voter, equal share | Trial blend +0.002 (13 of 20), registry blend below +0.001 (14 of 20) |
+| SurvivalPFN and both Mitra versions together | Trial blend +0.001 (12 of 20), registry blend +0.001 (13 of 20) |
+| GuanRank, the target that won ALS DREAM, as a fifth voter | Trial blend 0.000 (7 of 20) |
+| Trial model with about 340 columns, as in most public notebooks | −0.010 (3 of 20), and −0.013 on patients with all tables filled |
+| Trial model without the masked codes | −0.021 |
+| Stronger shrinkage | +0.003 for each model on the first folds, 0.000 in the blend on fresh folds |
+
+The stronger-shrinkage row shows why we use fresh folds: the gain came from choosing the best of several settings.
+
+**Adapting to the hidden patients does not help either.** The host allows a notebook to learn from the features of the hidden patients (topic 771221). We tested this on the seven held-out groups, where the current trial blend averages 0.629. The model saw their features but never their outcomes.
+
+| Adaptation | Change in C-index (standard error) | Groups won |
+|---|---|---|
+| Learn once more from the model's own predictions | +0.002 (0.002) | 5 of 7 |
+| Resample the training data to favour similar patients | −0.003 (0.003); plain resampling alone −0.005 | 3 of 7 |
+| Put every feature on the group's own scale | −0.009 (0.002) | 0 of 7 |
+
+This agrees with the literature: five benchmarks found no reliable gain ([review 07](literature/07_domain_shift.md)).
+
+**We are at the limit of this data.** Eight model types that work in different ways score between 0.628 and 0.649 on their own, and no mix passes 0.650. More columns make it worse. Others report the same: one team raised its cross-validation from 0.63 to 0.655 and every submission still scored 0.70; another has 0.661 and 0.71 (topics 773131 and 771706). **So 0.70 to 0.71 looks like the level of a clean model.** We are at 0.69, which is within noise of that.
+
+**Two overlapping groups are hardest to rank** when the model is trained without them: patients with no prior drug record (0.601) and de novo patients (0.606). Patients with recurrent disease reach 0.651.
+
+## Submission log
+
+| Date | Version | What changed | Public score | Place |
+|---|---|---|---|---|
+| 27 Dec 2026 | 1 | Full model, first submission | 0.69 | 3,518 of 4,321, level with 673 others (median 0.70) |
+| 27 Dec 2026 | 2 | Trial half without published effects (`--trial DataOnlyTrialBlend`) | 0.69 | 3,620 of 4,511 the next morning |
+| 28 Dec 2026 | 3 | Trial half: equal blend of four, no published effects (now the default) | 0.69 | 3,132 of 4,519, near the top of the 710 teams at 0.69 |
+| 28 Dec 2026 | 4 | Trial half with the RMST model and boosted trees only (`--trial RmstTreesTrialBlend`) | 0.69 | 3,135 of 4,522, so not better than version 3 |
+| 29 Dec 2026 | 5 | Both halves: the four rankers on every column group except visit counts (`--registry WideBlend --trial WideBlend`) | 0.69 | 3,241 of 4,671, so not better than version 3 |
+| 29 Dec 2026 | 6 | Measurement only: every registry patient gets the same value, trial half as version 3 (`--registry ConstantRisk`) | 0.62 | Not a candidate |
+| 29 Dec 2026 | 7 | Trial half: panel blend after a public recipe (`--trial PanelBlend`), registry half as version 3 | 0.69 | Place unchanged, so not better than version 3 |
+
+**Read the place, not only the score.** Kaggle ranks by the unrounded score (topic 772003). Teams that submit nothing new keep their score, so passing them means that ours rose. `research/experiments/exp10.py` turns our place into an estimate:
+
+| Version | Estimated score before rounding | Idle teams passed |
+|---|---|---|
+| 1 | 0.6875 | |
+| 2 | 0.6886 | 53 |
+| 3 | 0.6949 | 492 |
+| 4 | not above 0.6949 | 0 |
+| 5 | between 0.685 and 0.6949 | 0 |
+| 7 | between 0.685 and 0.6949 | 0 |
+
+**Reading version 3.** Only the trial half changed, so the gain of 0.006 means about 0.013 in the C-index of the trial patients. Between two models this alike, luck moves the total score by about 0.003 (one standard deviation, from resampling registry patients in groups of 121, our estimate of the public trial patients). The gain is about twice that and agrees with our own tests, which also favoured version 3. That is a good sign, not proof. The leaderboard shows only our best score, so a worse version would leave our place unchanged.
+
+**Reading version 4.** It did not beat version 3: we passed none of the teams that submitted nothing new. The leaderboard does not show how far below it is. The new mix had led our own tests only by a margin within noise, so this is no surprise. Version 3 stays the default.
+
+**Reading version 6: the two halves of version 3.** A file that gives every registry patient the same value scores exactly 0.5 on the registry half, so the trial half is 2 × score − 0.5. The method is from the public notebook [The Trial Half, Measured](https://www.kaggle.com/code/kagankoral/novartis-the-trial-half-measured). The printed 0.62 stands for 0.615 to 0.625:
+
+| Half of version 3 | Public C-index | Our own estimate before |
+|---|---|---|
+| Trial patients (about 121 public) | 0.73 to 0.75 | none possible |
+| Registry patients (about 201 public) | 0.64 to 0.66 | 0.649 in cross-validation |
+
+The registry range uses our estimate of 0.6949 for the full score. The registry half agrees with cross-validation, so our folds are honest for that half.
+
+**Reading version 7: a trial model after the public "wide panel" recipe.** The team behind that notebook measured three trial rankings on the public trial patients: a wide panel (ridge Cox, Cox-loss boosted trees, extra trees on martingale residuals, about 210 columns) at 0.73 to 0.79, their own compact model at 0.71 to 0.73, and AFT trees alone at 0.67 to 0.73. Registry folds rank these in the opposite order, so folds cannot choose a trial model. We wrote our own version of the recipe (`PanelBlend`: three learners with equal weights, 143 columns including trends over the 99 days, flags for missing values; no public code and no public weights) and submitted it for the trial half only.
+
+Result: 0.69 and no idle team passed. The panel blend is therefore between 0 and 0.02 below version 3 on the public trial patients, not above it. Two things explain why the published gap did not appear for us. Version 3's trial half (0.73 to 0.75) already sits above that team's compact model. And our panel is not their panel: it has fewer summaries per measurement, no counts and dates of earlier therapies, equal weights, and median filling where theirs lets the trees handle gaps.
+
+What our own data said before the submission (`exp24.py`, registry patients, 20 folds and seven held-out groups):
+
+| Trial ranking | Folds | Held-out groups | Rank correlation with version 3 |
+|---|---|---|---|
+| Version 3 trial blend | 0.6481 | 0.629 | 1 |
+| Panel blend (version 7) | 0.6307 | 0.605 | 0.89 |
+| New learners on version 3's columns | 0.6463 | 0.627 | 0.97 |
+| Average of version 3 and the panel blend | 0.6425 | 0.624 | 0.97 |
+
+The rules were fixed in the plan before looking. The new learners on version 3's columns were not submitted, because a ranking that agrees 0.97 with version 3 cannot be told apart from it by a score with two decimals. The average of version 3 and the panel was skipped, because the panel did not beat version 3.
+
+**A closer copy of the public recipe (`RecipeBlend`, versions 8 and 9).** Version 7 differed from the original in several ways, so we rebuilt it from its published description, in our own code: nine summaries for each of 16 repeated measurements, counts and dates of earlier treatments, a ridge penalty about ten times ours, larger sets of extra trees, and boosted trees that see gaps as gaps. The original's published weights come to 0.23, 0.30, 0.25 and 0.22 for its four parts, so our equal weights are nearly the same without using a number that may have been fitted to public scores.
+
+| Registry folds (`exp25.py`) | Ours | Published for the original (its author's folds) |
+|---|---|---|
+| Whole blend | 0.6327 | 0.6335 |
+| Ridge Cox part | 0.6199 | 0.6228 |
+| Clinical booster part | 0.6276 | 0.6297 |
+| Columns, core and clinical | 204 and 114 | 210 and 115 |
+
+The copy is close by these numbers; we have not compared single rankings with the original. Its rank correlation is 0.83 with version 3 and 0.92 with version 7. In our folds it is 0.015 below version 3 and loses in all seven held-out groups, as the original does against compact models. Both rules set before looking were met: within 0.010 of the published result, and a correlation below 0.95 with version 3.
+
+**A note on repeatability.** The boosted AFT trees give slightly different rankings with one processor thread than with two. The folds in `outputs/members.npz` were computed with one thread and the submissions with two, which acts like a different random seed (0.0003 on the blend, `exp20.py`). With the same setting, the code of the submitted version 3 and the current code give identical predictions for 230 held-out patients.
+
+**Reading version 5.** It did not beat version 3: we passed none of the 3,429 teams that submitted nothing new. It printed 0.69, so it lies between 0.685 and version 3's 0.6949. The place fell from 3,135 to 3,241 only because other teams improved.
+
+Version 5 was built as a second final pick that differs clearly from version 3, not as an improvement. It reads 342 columns and keeps the 169 that have enough different values; version 3 keeps 57 for registry patients and 51 for trial patients. What our own data says about it (`exp23.py`, the 20 folds and seven held-out groups of `exp4.py`):
+
+| | Version 3 | Version 5 | Difference |
+|---|---|---|---|
+| Folds, against the registry model | 0.6491 | 0.6385 | −0.011, better in 1 of 20 folds |
+| Folds, against the trial model | 0.6481 | 0.6385 | −0.010, better in 3 of 20 folds |
+| Seven held-out patient groups | 0.629 | 0.608 | −0.021, better in 0 of 7 groups |
+| Rank correlation with version 3 | | | 0.91 registry model, 0.89 trial model |
+
+Others report that models with many columns score about 0.02 higher on the public board than compact ones. That did not show for ours. So nothing we can measure favours version 5: it is weaker in our folds and no better on the public patients. The public result cannot separate "0.010 worse, as in the folds" from "equal", because both fit the printed score.
+
+**Reading version 1.** If the registry half scores as in our cross-validation (0.65), the trial half is near 0.73. Teams that probed theirs report 0.74 to 0.76. This is arithmetic from a rounded score on about 320 public patients, not a measurement, and the gap is within noise. There is no sign yet that the published effects help.
+
+**Reading version 2.** The published effects hardly matter, because the training data already teaches the model most of what they say.
+
+| Check | With published effects | Without |
+|---|---|---|
+| Public score | 0.69 | 0.69 |
+| Cross-validation on registry patients, 15 folds | 0.6449 | 0.6461 |
+| Average risk percentile of the 27 patients treated before for advanced disease | 77 | 74 |
+
+The two trial models rank patients almost identically: rank correlation 0.99 on registry patients, 0.98 in a mix with 32% pretreated patients. By place, version 2 came out about 0.001 ahead, well within luck. So dropping the effects costs nothing visible.
+
+## Plan for the first submissions
+
+| # | Submission | What it tells us |
+|---|---|---|
+| 1 | Full model | Our starting point |
+| 2 | Same trial half, constant for the registry half. **Only if the host allows it** (open question 3) | Trial C = 2 × score − 0.5 |
+| 3 | Same registry half, trial half without published effects. **Done as version 2** | Dropping the effects costs nothing visible |
+| 4+ | One change to one half at a time | Anything else cannot be read |
+
+Rules for accepting a change:
+
+- **Everywhere:** choose features inside the folds. One participant raised cross-validation by about 0.01 with columns of random numbers (topic 772146).
+- **Registry half:** gain of at least 0.005 for a new feature group, or 0.007 for a new model type, in repeated cross-validation. Double that when picking the best of many variants.
+- **Trial half:** judge a change by our own tests first, then by place. Luck alone (one standard deviation) moves the total by 0.003 to 0.004 for models as alike as versions 2 and 3, and by 0.006 for a clearly different one such as boosted trees alone. Believe a gain of three times that, and treat twice that as a hint. Every extra try makes a lucky win more likely, so keep the number of tries small.
+- **Final two picks:** version 3, which was never tuned on the leaderboard, and one clearly different model. Choose them by hand; otherwise Kaggle takes the two best public scores.
+
+**What is left to do.** State after versions 6 and 7:
+
+1. Keep version 3 as the first final pick, and choose both final picks by hand on the submissions page.
+2. Decide whether to submit version 10: the panel blend for registry patients with version 3's trial blend. It would show whether the public registry patients favour the panel, as the other team found for theirs (0 to +0.04, against −0.02 in their folds). In our folds the panel blend is 0.018 below our registry blend. It needs the user's yes, because the plan defined version 10 with a trial model that did not win.
+3. Decide on the second final pick before 18 March. Kaggle counts the better of the two picks on the private patients, so a second pick cannot lower our result. Candidates are version 5, and version 10 if it is submitted.
+4. A closer copy of the public panel for the trial half is the one model change with outside evidence behind it: earlier-therapy counts and dates, nine summaries per measurement, and trees that handle gaps themselves. Expected gain 0 to 0.015 in the total score, and it may again be nothing.
+5. Follow what the host decides about leaderboard reading and about the open rules questions.
+
+## Open questions only a person can settle
+
+A draft post for questions 1 to 3 is at the end of [the discussion digest](literature/11_discussion_digest.md). By 28 December others had asked all three as well, still without an answer.
+
+1. **May AI assistants see the data?** Participants have asked in at least six threads; the host has not answered. Until there is an answer, our scripts print only totals, never patient rows.
+2. **Are published hazard ratios fine as priors on documented columns?** This matters only if we bring them back. The host said published literature is generally acceptable with citation, and asks teams to check when unsure. This exact use was asked in topic 771591 and not answered.
+3. **Are constant-value submissions allowed?** They show the score of one study alone. Asked in topic 772098, not answered.
+4. **Is everyone on the team eligible for a prize?** Under Section B(4) of the rules, government officials cannot receive one, and healthcare professionals must pass a compliance review first. Read the definitions there.
+5. **Two papers behind a paywall** would sharpen the trial model: the RIBECCA results table with hazard ratios, and the MONALEESA machine learning preprint (medRxiv 10.64898/2026.10.09.26364892).
+
+## Where to read more
+
+| File in `research/literature/` | Topic |
+|---|---|
+| [01](literature/01_novartis_ribociclib_studies.md) | The host's own studies: RIBANNA, RIBECCA, MONALEESA |
+| [02](literature/02_prognostic_factors.md) | What predicts progression, with effect sizes |
+| [03](literature/03_early_on_treatment_signals.md) | What the first 99 days reveal |
+| [04](literature/04_ml_for_pfs.md) | Earlier models for the same task and the scores they reached |
+| [05](literature/05_small_data_survival_models.md) | Which survival models work on small data |
+| [06](literature/06_foundation_models.md) | Foundation models and their licences |
+| [07](literature/07_domain_shift.md) | Moving from registry to trial |
+| [08](literature/08_past_competitions.md) | What won similar contests |
+| [09](literature/09_leaderboard_noise.md) | Leaderboard noise and how to pick submissions |
+| [10](literature/10_public_notebooks.md) | Teardown of 24 public notebooks |
+| [11](literature/11_discussion_digest.md) | The discussion forum up to 28 December: host rulings, open questions, what others measured |
+| [Research report](reports/Survival%20model%20drawbacks%20and%20fixes.md) | How our four rankers work, their drawbacks, and which fixes the literature supports. The six underlying notes and our own test results are in `research/research_notes/Survival model drawbacks and fixes/` |
+
+Many medical papers could be read only as abstracts, because the sites block automated access. Each file marks its sources as full text, abstract or snippet. Check a figure at its source before quoting it in public.
