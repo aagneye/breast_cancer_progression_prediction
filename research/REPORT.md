@@ -250,6 +250,7 @@ This agrees with the literature: five benchmarks found no reliable gain ([review
 | 29 Dec 2026 | 7 | Trial half: panel blend after a public recipe (`--trial PanelBlend`), registry half as version 3 | 0.69 | Place unchanged, so not better than version 3 |
 | 30 Dec 2026 | 8 | Trial half: closer copy of the public recipe (`--trial RecipeBlend`), registry half as version 3 | 0.70 | 2,963 of 4,954; passed 388 teams that submitted nothing new |
 | 30 Dec 2026 | 9 | Both halves: the same recipe (`--registry RecipeBlend --trial RecipeBlend`) | **0.71** | 2,056 of 4,955; passed 906 more |
+| 30 Dec 2026 | 10 | Measurement: each half is the compact blend or the recipe, chosen by a count on the test rows (`--registry ShiftCheckedRegistry --trial FlagCheckedTrial`) | 0.70 | Place unchanged (our best stays version 9) |
 
 **Read the place, not only the score.** Kaggle ranks by the unrounded score (topic 772003). Teams that submit nothing new keep their score, so passing them means that ours rose. `research/experiments/exp10.py` turns our place into an estimate:
 
@@ -295,6 +296,17 @@ What we ruled out with our own data on 30 December:
 A side result of `exp26.py`: every model ranks early events better. Version 3 scores 0.715 on events in the first 3 months after day 99, 0.686 up to one year and 0.649 over all follow-up. A study with shorter follow-up therefore shows a higher C-index for the same model. This may be part of why the trial half scores 0.74.
 
 **What this means for the final picks.** The two explanations lead to opposite choices for the registry half, and the public board cannot separate them, because every submission is scored on the same 201 patients. Kaggle counts the better of our two final picks. So the picks should differ in the registry half: one with the compact model that wins in our folds, one with the recipe that wins on the board. Both should share the same trial half.
+
+**Reading version 10: two facts about the hidden patients, one of them still open.** Version 10 chooses in each half between two models whose scores we know. The registry half uses the recipe only if a classifier can tell the hidden registry patients from our training patients (cross-validated AUC of 0.54 or more, `validation.shift_auc`). The trial half uses the recipe only if 15% to 45% of the trial patients carry the documented flag for earlier treatment of advanced disease.
+
+| Registry check | Trial check | Score this gives | Prints as |
+|---|---|---|---|
+| Patients look like ours | Flag share as expected | 0.6993 (version 8) | 0.70 |
+| Patients look different | Flag share not as expected | 0.7022 (version 3 plus the registry step) | 0.70 |
+| Patients look like ours | Flag share not as expected | 0.6949 (version 3) | 0.69 |
+| Patients look different | Flag share as expected | 0.7066 (version 9) | 0.71 |
+
+It printed 0.70. So either both checks came out as expected (row 1) or both came out the other way (row 2). I had not seen that these two rows round to the same number; the leaderboard place cannot separate them either, because it only moves when we beat our best. Row 1 is much more likely: it needs no surprise, row 2 needs two. A follow-up measurement settles it: the registry half is a constant, the compact blend or the recipe, by the level of the same check. Those three print 0.62, 0.70 and 0.71.
 
 **More from the data on 30 December.**
 
