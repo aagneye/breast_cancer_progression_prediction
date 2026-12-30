@@ -224,6 +224,12 @@ class FlagCheckedTrial(FlagChecked):
     usual = TrialBlend
 
 
+class CheckedRegistry(ShiftChecked):
+    """Registry half of a final candidate: a quarter of the recipe, as our folds prefer, or half of it when the
+    hidden registry patients look unlike the training patients and our folds may not hold for them."""
+    usual, other = LeanRegistry, HedgedRegistry
+
+
 class Without:
     """A blend that never sees some columns. Age: older registry patients do better, while the trial's own
     published model found no age effect, so age may mislead when trial patients are ranked."""

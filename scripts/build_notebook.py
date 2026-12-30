@@ -36,6 +36,10 @@ COMPACT_TEXT = "equal blend of ridge Cox, pair ranker, RMST pseudo-values and bo
 PRETREATED_TEXT = ("patients whose earlier medicine has the documented setting \"other\", which we read as treatment "
                    "for advanced disease")
 REGISTRY_TEXT = {
+    "CheckedRegistry": "Registry patients: three quarters the compact blend (" + COMPACT_TEXT + "), one quarter "
+                       "the wider blend named below (ridge Cox, Cox-loss boosted trees, extra trees on residuals, "
+                       "a booster on clinical history). If a classifier can tell the registry patients in the "
+                       "test file from the training patients, the two are mixed half and half.",
     "ShiftLevels": "Registry patients: a measurement, not a final submission. They get the same value, the "
                    "compact blend (" + COMPACT_TEXT + ") or the wider blend below, by how well a classifier "
                    "tells them from the training patients.",
@@ -53,6 +57,10 @@ REGISTRY_TEXT = {
                  "on every group of columns except visit counts.",
 }
 TRIAL_TEXT = {
+    "LiftedTrial": "Trial patients: the compact blend (" + COMPACT_TEXT + ") without study-protocol columns. A "
+                   "tenth of a standard deviation is added to the score of " + PRETREATED_TEXT + ": published "
+                   "trial results put their extra risk at a log hazard ratio of about 0.50, and the blend's own "
+                   "score carries 0.44 of it.",
     "RecipeWithoutAge": "Trial patients: " + RECIPE_TEXT + " The age group is left out: older patients do "
                         "better in the registry data, and the trial's published model found no age effect.",
     "FlagCheckedTrial": "Trial patients: " + RECIPE_TEXT + " This applies if 15% to 45% of the trial patients are "

@@ -358,3 +358,9 @@ def test_the_age_test_is_the_recipe_without_both_age_columns():
     from pfs99.pipeline import RecipeBlend, RecipeWithoutAge, Without
     assert issubclass(RecipeWithoutAge, Without) and RecipeWithoutAge.base is RecipeBlend
     assert Without.columns == ("demo__age", "recipe_patient__age")
+
+
+def test_checked_registry_leans_on_our_folds_unless_the_hidden_patients_look_different():
+    from pfs99.pipeline import CheckedRegistry, HedgedRegistry, LeanRegistry, ShiftChecked
+    assert issubclass(CheckedRegistry, ShiftChecked)
+    assert (CheckedRegistry.usual, CheckedRegistry.other) == (LeanRegistry, HedgedRegistry)
