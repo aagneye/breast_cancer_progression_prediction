@@ -308,6 +308,24 @@ A side result of `exp26.py`: every model ranks early events better. Version 3 sc
 
 It printed 0.70. So either both checks came out as expected (row 1) or both came out the other way (row 2). I had not seen that these two rows round to the same number; the leaderboard place cannot separate them either, because it only moves when we beat our best. Row 1 is much more likely: it needs no surprise, row 2 needs two. One more submission settles it, and it is the spare of the plan: the recipe for registry patients (as in version 9) with the trial half of version 10. It prints 0.71 if the flag share is as expected, which means row 1, and 0.70 if it is not, which means row 2. It needs no submission that gives a whole group one value.
 
+**How versions 11 to 13 will be read (written on 31 December, before they were submitted).** The planned run of the night did not start, so the three go in today. Version 9 is the reference in all three (0.7066 before rounding). Only the trial half changes.
+
+| Version | Trial half | One standard error of luck |
+|---|---|---|
+| 11 | Compact blend or recipe, by the flag share (`FlagCheckedTrial`). A measurement: 0.71 means the share is between 15% and 45%, 0.70 means it is not | None, both outcomes are known scores |
+| 12 | Half compact blend, half recipe (`HedgedTrial`) | 0.0058 |
+| 13 | Recipe with the lift of 0.5 SD (`LiftedRecipe`). Only if version 11 prints 0.71 | 0.0043 |
+
+Kaggle shows two decimals, and our place moves only when we beat our best. So the three levels of the plan are read like this:
+
+| What we see | Level | What the leaderboard-following candidate does |
+|---|---|---|
+| Our place rises and the estimated gain is 1 standard error or more | Up | Takes the change |
+| Our place rises by less, or the score prints 0.71 and the place stays | In between | Version 12: the half-and-half blend. Version 13: half the lift |
+| The score prints 0.70 | Down. The loss is 0.002 to 0.012, mostly more than 1 standard error | Keeps the trial half of version 9 |
+
+The plan says that "in between" means the half-and-half average. For version 12 I read that as the half-and-half blend itself: our folds favour the compact blend, the leaderboard favours the recipe, and a test that cannot separate the middle from one end is no reason to leave the middle. If version 11 prints 0.70, the lift cannot apply and version 13 is not submitted; the evidence-only candidate goes in its place.
+
 **The parts built for the plan (30 December).** All are in `src/pfs99/pipeline.py`, each written after a failing test. Versions 3 and 9 still give the same predictions as when they were submitted.
 
 | Part | What it does | Fixed numbers |
