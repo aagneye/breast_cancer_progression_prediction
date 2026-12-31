@@ -55,3 +55,13 @@ def test_built_notebook_runs_alone_and_writes_a_valid_submission(tmp_path, regis
     loaded = [pipeline.load_split(data, n) for n in ("train", "test")]
     expected = pipeline.predict(*loaded, registry=getattr(pipeline, registry), trial=getattr(pipeline, trial))
     np.testing.assert_allclose(sub.set_index("USUBJID")["prediction"].reindex(expected.index), expected, atol=1e-6)
+
+
+@pytest.mark.parametrize("name", ["LeanRegistry", "HedgedRegistry"])
+def test_intro_of_a_mixed_registry_blend_names_the_members_of_both_blends(name):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("build_notebook", ROOT / "scripts" / "build_notebook.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    text = module.REGISTRY_TEXT[name]
+    assert "pair ranker" in text and "Cox-loss boosted trees" in text and "below" not in text

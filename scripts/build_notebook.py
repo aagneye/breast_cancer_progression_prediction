@@ -42,9 +42,10 @@ REGISTRY_TEXT = {
                        "test file from the training patients, the two are mixed half and half.",
     "ShiftCheckedRegistry": "Registry patients: " + COMPACT_TEXT + ". If a classifier can tell the registry patients "
                             "in the test file from the training patients, the wider blend below is used instead.",
-    "HedgedRegistry": "Registry patients: half the compact blend (" + COMPACT_TEXT + "), half the wider blend below.",
-    "LeanRegistry": "Registry patients: three quarters the compact blend (" + COMPACT_TEXT + "), one quarter the "
-                    "wider blend below.",
+    "HedgedRegistry": "Registry patients: half the compact blend (" + COMPACT_TEXT + "), half a second, wider "
+                      "blend: " + RECIPE_TEXT,
+    "LeanRegistry": "Registry patients: three quarters the compact blend (" + COMPACT_TEXT + "), one quarter a "
+                    "second, wider blend: " + RECIPE_TEXT,
     "RecipeBlend": "Registry patients: " + RECIPE_TEXT,
     "PanelBlend": "Registry patients: " + PANEL_TEXT,
     "ConstantRisk": "Registry patients: the same value for everyone. This file only measures the trial half "
