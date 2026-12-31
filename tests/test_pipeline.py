@@ -335,3 +335,10 @@ def test_checked_registry_leans_on_our_folds_unless_the_hidden_patients_look_dif
     from pfs99.pipeline import CheckedRegistry, HedgedRegistry, LeanRegistry, ShiftChecked
     assert issubclass(CheckedRegistry, ShiftChecked)
     assert (CheckedRegistry.usual, CheckedRegistry.other) == (LeanRegistry, HedgedRegistry)
+
+
+def test_half_lifts_are_half_of_the_full_lifts():
+    from pfs99.pipeline import (HalfLiftedHedgedTrial, HalfLiftedRecipe, HedgedTrial, LiftedHedgedTrial, LiftedRecipe,
+                                RecipeBlend)
+    assert (HalfLiftedRecipe.base, HalfLiftedRecipe.lift) == (RecipeBlend, LiftedRecipe.lift / 2)
+    assert (HalfLiftedHedgedTrial.base, HalfLiftedHedgedTrial.lift) == (HedgedTrial, LiftedHedgedTrial.lift / 2)

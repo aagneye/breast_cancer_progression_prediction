@@ -57,11 +57,22 @@ def test_built_notebook_runs_alone_and_writes_a_valid_submission(tmp_path, regis
     np.testing.assert_allclose(sub.set_index("USUBJID")["prediction"].reindex(expected.index), expected, atol=1e-6)
 
 
-@pytest.mark.parametrize("name", ["LeanRegistry", "HedgedRegistry"])
-def test_intro_of_a_mixed_registry_blend_names_the_members_of_both_blends(name):
+def _builder():
     import importlib.util
     spec = importlib.util.spec_from_file_location("build_notebook", ROOT / "scripts" / "build_notebook.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    text = module.REGISTRY_TEXT[name]
+    return module
+
+
+@pytest.mark.parametrize("name", ["LeanRegistry", "HedgedRegistry"])
+def test_intro_of_a_mixed_registry_blend_names_the_members_of_both_blends(name):
+    text = _builder().REGISTRY_TEXT[name]
     assert "pair ranker" in text and "Cox-loss boosted trees" in text and "below" not in text
+
+
+@pytest.mark.parametrize("name, amount", [("LiftedHedgedTrial", "0.3"), ("HalfLiftedRecipe", "0.25"),
+                                          ("HalfLiftedHedgedTrial", "0.15")])
+def test_builder_describes_every_lifted_trial_blend_with_its_amount(name, amount):
+    text = _builder().TRIAL_TEXT[name]
+    assert amount + " standard deviations" in text and hasattr(pipeline, name)

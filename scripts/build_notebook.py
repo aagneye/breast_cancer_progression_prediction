@@ -54,7 +54,14 @@ REGISTRY_TEXT = {
     "WideBlend": "Registry patients: equal blend of ridge Cox, pair ranker, RMST pseudo-values and boosted AFT, "
                  "on every group of columns except visit counts.",
 }
+LIFT_TEXT = (" standard deviations are added to the score of " + PRETREATED_TEXT + ", if 15% to 45% of the trial "
+             "patients are such patients. Published trial results put their extra risk at a log hazard ratio of "
+             "about 0.50, and the blend's own score carries only a part of that.")
+HEDGED_TEXT = "Trial patients: half the compact blend without study-protocol columns, half this one: " + RECIPE_TEXT
 TRIAL_TEXT = {
+    "LiftedHedgedTrial": HEDGED_TEXT + " Then 0.3" + LIFT_TEXT,
+    "HalfLiftedHedgedTrial": HEDGED_TEXT + " Then 0.15" + LIFT_TEXT,
+    "HalfLiftedRecipe": "Trial patients: " + RECIPE_TEXT + " Then 0.25" + LIFT_TEXT,
     "LiftedTrial": "Trial patients: the compact blend (" + COMPACT_TEXT + ") without study-protocol columns. A "
                    "tenth of a standard deviation is added to the score of " + PRETREATED_TEXT + ": published "
                    "trial results put their extra risk at a log hazard ratio of about 0.50, and the blend's own "
@@ -63,8 +70,7 @@ TRIAL_TEXT = {
                         "better in the registry data, and the trial's published model found no age effect.",
     "FlagCheckedTrial": "Trial patients: " + RECIPE_TEXT + " This applies if 15% to 45% of the trial patients are "
                         + PRETREATED_TEXT + ". Otherwise the compact blend without study-protocol columns is used.",
-    "HedgedTrial": "Trial patients: half the compact blend without study-protocol columns, half this one: "
-                   + RECIPE_TEXT,
+    "HedgedTrial": HEDGED_TEXT,
     "LiftedRecipe": "Trial patients: " + RECIPE_TEXT + " Then half a standard deviation is added to the score of "
                     + PRETREATED_TEXT + ". Published trial results put their extra risk at a log hazard ratio of "
                     "about 0.50, and the blend's own score carries about half of that.",

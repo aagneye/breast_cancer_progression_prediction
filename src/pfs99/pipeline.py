@@ -175,6 +175,15 @@ class LiftedHedgedTrial(Lifted):
     base, lift = HedgedTrial, 0.3
 
 
+class HalfLiftedRecipe(Lifted):
+    """Half the lift: for when a leaderboard test of the full lift cannot tell it from none."""
+    base, lift = RecipeBlend, 0.25
+
+
+class HalfLiftedHedgedTrial(Lifted):
+    base, lift = HedgedTrial, 0.15
+
+
 class LiftedTrial(Lifted):
     """The compact blend already carries 0.44 of the 0.50."""
     base, lift = TrialBlend, 0.1
