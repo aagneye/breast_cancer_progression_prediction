@@ -1,6 +1,6 @@
 # What we know, and how we plan to win
 
-State on 30 December 2026. This is the page to read first. It condenses ten literature reviews, a [research report on fixing the models](reports/Survival%20model%20drawbacks%20and%20fixes.md), the discussion forum, 24 public notebooks and the full leaderboard. The section "What the real data shows" holds our own results. Other numbers come from papers, the forum, our simulations or other people's notebooks. **Our best public score is 0.71 (version 9, about 0.707 before rounding; median 0.70). Versions 1 to 7 showed 0.69. Version 9 uses our own copy of a public recipe with many more columns in both halves. Our own folds rank that recipe 0.016 below version 3 on registry patients, so the leaderboard and our folds disagree; see "Reading versions 8 and 9".** Three findings of 28 December matter most. About 170 variants and six new literature reviews have not produced a model that beats version 3 in our own tests (see "How each ranker works, and where it fails"). A public notebook now shows how scores near 0.80 are made: by rebuilding outcomes from the leaderboard itself, which its authors expect to fail in the final ranking. And the public notebooks at 0.73 to 0.74 fit their weights to public scores (see "How to read the scores above 0.75").
+State on 31 December 2026. This is the page to read first. It condenses ten literature reviews, a [research report on fixing the models](reports/Survival%20model%20drawbacks%20and%20fixes.md), the discussion forum, 24 public notebooks and the full leaderboard. The section "What the real data shows" holds our own results. Other numbers come from papers, the forum, our simulations or other people's notebooks. **Our best public score is 0.71 (version 12, about 0.708 before rounding; median 0.70). Versions 1 to 7 showed 0.69. Version 12 uses our own copy of a public recipe with many more columns for registry patients. For trial patients it averages that recipe with our compact blend. Our own folds rank the recipe 0.016 below version 3 on registry patients, so the leaderboard and our folds disagree; see "Reading versions 8 and 9" and "Reading versions 11 to 13".** Three findings of 28 December matter most. About 170 variants and six new literature reviews have not produced a model that beats version 3 in our own tests (see "How each ranker works, and where it fails"). A public notebook now shows how scores near 0.80 are made: by rebuilding outcomes from the leaderboard itself, which its authors expect to fail in the final ranking. And the public notebooks at 0.73 to 0.74 fit their weights to public scores (see "How to read the scores above 0.75").
 
 ## The problem in four sentences
 
@@ -251,6 +251,9 @@ This agrees with the literature: five benchmarks found no reliable gain ([review
 | 30 Dec 2026 | 8 | Trial half: closer copy of the public recipe (`--trial RecipeBlend`), registry half as version 3 | 0.70 | 2,963 of 4,954; passed 388 teams that submitted nothing new |
 | 30 Dec 2026 | 9 | Both halves: the same recipe (`--registry RecipeBlend --trial RecipeBlend`) | **0.71** | 2,056 of 4,955; passed 906 more |
 | 30 Dec 2026 | 10 | Measurement: each half is the compact blend or the recipe, chosen by a count on the test rows (`--registry ShiftCheckedRegistry --trial FlagCheckedTrial`) | 0.70 | Place unchanged (our best stays version 9) |
+| 31 Dec 2026 | 11 | Measurement, the spare of the plan: registry as version 9; trial half is the compact blend or the recipe, by the flag share (`--registry RecipeBlend --trial FlagCheckedTrial`) | 0.71 | Unchanged: the same file as version 9 |
+| 31 Dec 2026 | 12 | Registry as version 9; trial half is half compact blend, half recipe (`--trial HedgedTrial`) | **0.71** | 1,985 of 5,218; passed 181 more (about 0.7081) |
+| 31 Dec 2026 | 13 | Registry as version 9; trial recipe with a lift of 0.5 SD for patients treated before for advanced disease (`--trial LiftedRecipe`) | 0.70 | Unchanged; below version 9 |
 
 **Read the place, not only the score.** Kaggle ranks by the unrounded score (topic 772003). Teams that submit nothing new keep their score, so passing them means that ours rose. `research/experiments/exp10.py` turns our place into an estimate:
 
@@ -325,6 +328,30 @@ Kaggle shows two decimals, and our place moves only when we beat our best. So th
 | The score prints 0.70 | Down. The loss is 0.002 to 0.012, mostly more than 1 standard error | Keeps the trial half of version 9 |
 
 The plan says that "in between" means the half-and-half average. For version 12 I read that as the half-and-half blend itself: our folds favour the compact blend, the leaderboard favours the recipe, and a test that cannot separate the middle from one end is no reason to leave the middle. If version 11 prints 0.70, the lift cannot apply and version 13 is not submitted; the evidence-only candidate goes in its place.
+
+**Reading versions 11 to 13 (31 December).** All three ran on Kaggle without errors and gave the same file as on this computer.
+
+- **Version 11 printed 0.71: the flag share is as expected.** Between 15% and 45% of the hidden trial patients carry the flag for earlier treatment of advanced disease; the published trial has 29%. With version 10 this also settles the registry question: a classifier cannot tell the hidden registry patients from our training patients (AUC below 0.54). So a visible difference between the two groups does not explain why the recipe does better on the public registry patients. That leaves luck, or a difference the columns do not show.
+- **Version 12 is our new best: about 0.7081, up 0.0015.** We passed 181 teams that submitted nothing new. One standard error of luck for this change is 0.0058, so the gain is a quarter of one: "in between". By the rule the trial half becomes the half-and-half blend. Our folds can live with that: there it costs 0.0025 against the compact blend, where the recipe costs 0.015.
+- **Version 13 printed 0.70: the lift hurt.** Adding 0.5 SD to the scores of pretreated patients lowered the score by 0.002 to 0.012. One standard error is 0.0043, so this is "down", and the leaderboard-following candidate gets no lift. I expected the opposite. Three explanations fit, and the public board cannot tell them apart: the recipe may already rank these patients high enough among trial patients; the documented setting "other" may not mean treatment for advanced disease for every patient; or it is luck on a few dozen flagged patients.
+
+**The two final candidates.** No tries were left on 31 December, so they go in on 1 January. Both are built and run on the sample rows.
+
+| Version | Registry half | Trial half | Our folds (registry half) | Public score |
+|---|---|---|---|---|
+| 3 | Compact blend | Compact blend | 0.6491 | 0.6949 |
+| 9 | Recipe | Recipe | 0.6327 | 0.7066 |
+| 12 | Recipe | Half compact, half recipe | 0.6327 | 0.7081 |
+| 14, to submit | Three quarters compact, one quarter recipe; half and half if the hidden patients look different (`CheckedRegistry`) | Half compact, half recipe (`HedgedTrial`) | 0.6492 | Expected about 0.70 |
+| 15, to submit | Three quarters compact, one quarter recipe (`LeanRegistry`) | Compact blend with a lift of 0.1 SD (`LiftedTrial`) | 0.6492 | Expected 0.69 or 0.70 |
+
+**The final picks as they stand.** The choice is made by hand, after versions 14 and 15 are scored and before 18 March.
+
+- **Pick 1: version 14.** Its registry half is the one our folds prefer, with a quarter of the recipe that costs nothing there.
+- **Pick 2: version 12,** the best public score. Its registry half is the recipe that the board prefers.
+- **The two differ only in the registry half.** That is where our folds and the board disagree most (0.008 in the score either way). Both use the half-and-half trial blend: it has the best public score of the three trial halves and loses little in our folds.
+- **Version 15 is the reserve.** The plan named it the evidence-only pick. Its trial half is the compact blend, which scored 0.006 lower than the half-and-half blend on the board, and its small lift now has version 13 against it.
+- **If we tick nothing, Kaggle takes our two best public scores.** Today those are versions 12 and 9 or 11, which share the registry half and so cover only one reading.
 
 **The parts built for the plan (30 December).** All are in `src/pfs99/pipeline.py`, each written after a failing test. Versions 3 and 9 still give the same predictions as when they were submitted.
 
@@ -437,13 +464,13 @@ Rules for accepting a change:
 - **Trial half:** judge a change by our own tests first, then by place. Luck alone (one standard deviation) moves the total by 0.003 to 0.004 for models as alike as versions 2 and 3, and by 0.006 for a clearly different one such as boosted trees alone. Believe a gain of three times that, and treat twice that as a hint. Every extra try makes a lucky win more likely, so keep the number of tries small.
 - **Final two picks:** version 3, which was never tuned on the leaderboard, and one clearly different model. Choose them by hand; otherwise Kaggle takes the two best public scores.
 
-**What is left to do.** State after versions 6 and 7:
+**What is left to do.** State on 31 December:
 
-1. Keep version 3 as the first final pick, and choose both final picks by hand on the submissions page.
-2. Decide whether to submit version 10: the panel blend for registry patients with version 3's trial blend. It would show whether the public registry patients favour the panel, as the other team found for theirs (0 to +0.04, against −0.02 in their folds). In our folds the panel blend is 0.018 below our registry blend. It needs the user's yes, because the plan defined version 10 with a trial model that did not win.
-3. Decide on the second final pick before 18 March. Kaggle counts the better of the two picks on the private patients, so a second pick cannot lower our result. Candidates are version 5, and version 10 if it is submitted.
-4. A closer copy of the public panel for the trial half is the one model change with outside evidence behind it: earlier-therapy counts and dates, nine summaries per measurement, and trees that handle gaps themselves. Expected gain 0 to 0.015 in the total score, and it may again be nothing.
-5. Follow what the host decides about leaderboard reading and about the open rules questions.
+1. Submit versions 14 and 15 on 1 January. They are the last two submissions of the approved plan.
+2. Read their scores and settle the two final picks. As it stands: versions 14 and 12.
+3. Tick both picks by hand on the submissions page before 18 March.
+4. Stop changing the model after that. Further changes need new information: a host answer on the open rules questions, or new columns.
+5. Follow what the host decides about leaderboard reading.
 
 ## Open questions only a person can settle
 
