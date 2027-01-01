@@ -113,3 +113,20 @@ Public scores: version 3 0.695, version 9 0.707, version 12 0.708 (our best), ve
 - Other teams report the same ceiling: cross-validation 0.65 to 0.66 and public scores of 0.69 to 0.71 for clean models (topic 775524 and earlier threads).
 - The host wrote that some of the clinical information participants asked for (tumour markers, laboratory values, first response assessment) is in the data under masked names, and that no data will be added (topic 769664). Our single-column screen finds no column with such strength.
 - The host has still not said whether rebuilding the public patients' order from leaderboard scores is allowed (topic 775066), nor whether outside patient data with access terms may be used.
+
+## 10. Expected score of each pair of final picks (`research/sims/pick_pairs.py`, no competition data)
+
+Added after the report was drafted. Section 7 treats the picks as equally good; this simulation uses what is known about each half. Registry halves: folds (1,146 patients) put the recipe 0.016 behind the compact blend, the public board (about 201 patients) 0.015 ahead; combined by sample size the recipe is expected 0.012 behind (SD 0.007). Trial halves: only the public board on about 121 patients, recipe 0.009 ahead of the compact blend (standard error 0.023), with a prior that true gaps are about 0.015. A half-and-half trial mix is assumed 0.005 above the midpoint of its parts, as measured on registry patients. All figures are the expected final score of the better pick, minus that of version 3 alone.
+
+| Pair | Main case | No bonus for mixing trial models | Registry half judged by the public board only | Spread between the two |
+|---|---|---|---|---|
+| 8 and 15 | +0.0049 | +0.0049 | +0.0049 | 0.011 |
+| 3 and 8 | +0.0048 | +0.0048 | +0.0048 | 0.011 |
+| 8 and 14 | +0.0046 | +0.0033 | +0.0046 | 0.006 |
+| 3 and 14 | +0.0042 | +0.0026 | +0.0042 | 0.006 |
+| 12 and 14 (settled) | +0.0037 | +0.0012 | +0.0118 | 0.006 |
+| 8 and 12 | +0.0032 | +0.0025 | +0.0120 | 0.009 |
+| 3 and 9 | +0.0031 | +0.0031 | +0.0112 | 0.013 |
+| 9 and 12 (Kaggle's default if nothing is ticked) | −0.0014 | −0.0027 | +0.0118 | 0.005 |
+
+Version 8 = compact blend for registry patients, recipe for trial patients (public score 0.699). Status: a simulation built on team measurements for the registry half and on assumptions for the trial half.
