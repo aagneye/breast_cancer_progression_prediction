@@ -1,6 +1,6 @@
 # What we know, and how we plan to win
 
-State on 1 January 2027. This is the page to read first. It condenses ten literature reviews, a [research report on fixing the models](reports/Survival%20model%20drawbacks%20and%20fixes.md), the discussion forum, 24 public notebooks and the full leaderboard. The section "What the real data shows" holds our own results. Other numbers come from papers, the forum, our simulations or other people's notebooks. **Our best public score is 0.71 (version 12, about 0.708 before rounding; median 0.70). Versions 1 to 7 showed 0.69. Version 12 uses our own copy of a public recipe with many more columns for registry patients. For trial patients it averages that recipe with our compact blend. Our own folds rank the recipe 0.016 below version 3 on registry patients, so the leaderboard and our folds disagree; see "Reading versions 8 and 9" and "Reading versions 11 to 13". The two final picks are settled as versions 14 and 12; they still have to be ticked on Kaggle. NVIDIA's pretrained table model was tested on 1 January and added too little to keep, so nothing new was submitted; see "The NVIDIA Kumo Tabular test".** Three findings of 28 December matter most. About 170 variants and six new literature reviews have not produced a model that beats version 3 in our own tests (see "How each ranker works, and where it fails"). A public notebook now shows how scores near 0.80 are made: by rebuilding outcomes from the leaderboard itself, which its authors expect to fail in the final ranking. And the public notebooks at 0.73 to 0.74 fit their weights to public scores (see "How to read the scores above 0.75").
+State on 1 January 2027. This is the page to read first. It condenses ten literature reviews, a [research report on fixing the models](reports/Survival%20model%20drawbacks%20and%20fixes.md), a [second round of nine reviews on what is left beyond a better model](reports/Levers%20beyond%20the%20model%20ceiling.md), the discussion forum, 24 public notebooks and the full leaderboard. The section "What the real data shows" holds our own results. Other numbers come from papers, the forum, our simulations or other people's notebooks. **Our best public score is 0.71 (version 12, about 0.708 before rounding; median 0.70). Versions 1 to 7 showed 0.69. Version 12 uses our own copy of a public recipe with many more columns for registry patients. For trial patients it averages that recipe with our compact blend. Our own folds rank the recipe 0.016 below version 3 on registry patients, so the leaderboard and our folds disagree; see "Reading versions 8 and 9" and "Reading versions 11 to 13". The two final picks are settled as versions 14 and 12; they still have to be ticked on Kaggle. NVIDIA's pretrained table model was tested on 1 January and added too little to keep, so nothing new was submitted; see "The NVIDIA Kumo Tabular test".** Three findings of 28 December matter most. About 170 variants and six new literature reviews have not produced a model that beats version 3 in our own tests (see "How each ranker works, and where it fails"). A public notebook now shows how scores near 0.80 are made: by rebuilding outcomes from the leaderboard itself, which its authors expect to fail in the final ranking. And the public notebooks at 0.73 to 0.74 fit their weights to public scores (see "How to read the scores above 0.75").
 
 ## The problem in four sentences
 
@@ -379,6 +379,34 @@ Several rows on that page show 0.70 or 0.71, so go by the description, not by th
 - **Version 15 is the reserve.** The plan named it the evidence-only pick. Its trial half is the compact blend, which scored 0.006 lower than the half-and-half blend on the board, and its small lift now has version 13 against it.
 - **If we tick nothing, Kaggle takes our two best public scores.** Today those are versions 12 and 9 or 11, which share the registry half and so cover only one reading.
 
+**The second literature round (1 January): nine reviews, four checks, and no better model.** After the NVIDIA test failed, nine new reviews looked for levers that the first ten reviews and about 180 tests had not covered. The strongest idea of each review was then tested on our data, with the bar written into the script and committed before the result existed. The digest to read is [Levers beyond the model ceiling](reports/Levers%20beyond%20the%20model%20ceiling.md). The notes, with every claim marked as read in full, abstract only or estimated, are in `research/research_notes/Levers beyond the model ceiling/`.
+
+| Review | What it found | Honest expected gain in C-index |
+|---|---|---|
+| How much this data can tell | Published models that predict progression from clinical data alone reach 0.58 to 0.65 on patients they were not built on. The strong early signals (tumour DNA in blood, scans, laboratory values) are not in our files. The reviewer is about 80% sure that registry patients cannot be ranked above 0.68 with these columns | +0.01 to +0.02 at the very most |
+| Different model families | Six benchmarks from 2024 to 2026 end level with Cox on data this small. A new voter would have to agree with our blend at 0.80 or less to add 0.005; the two most different voters we have agree at 0.87 | Zero; about 1 chance in 10 of +0.005 |
+| Tricks that won past survival contests | 27 techniques found, 13 already tested here. The one that every top team of the closest contest used, a two-part score, is tested below | Zero; about 1 chance in 4 that anything passes +0.003 |
+| Vital signs, weight, ECG | Weight loss over three months is the only candidate with outside evidence, mostly for death in other cancers. Body mass index, the ECG interval QTcF and blood pressure have evidence of no effect | Zero to +0.005 |
+| Questionnaires and ECOG | The best single questionnaire scale ranks progression at 0.55 on its own. Published gains exist for survival, not for progression | Zero to +0.005 |
+| Adverse events and dose changes | An early dose reduction is neutral in trials and mildly bad in routine care, so it does not carry over. Trials record laboratory side effects several times more often than the registry | Leaving them out of the trial half costs 0 to 0.005 |
+| Robustness to the change of population | No reweighting, invariance or worst-group method has verified evidence of a gain at about 1,000 patients; three have verified losses | Probably zero |
+| Using the unlabeled trial rows | Published gains come from removing a shift in level between studies. Our score is computed inside each study, so that shift does not count | Zero to +0.003 |
+| Contest strategy for a top-10 goal | See the next section | It changes the odds, not the model |
+
+The checks on our data, on the usual 20 folds and 7 held-out groups:
+
+| Check | Bar fixed beforehand | Result |
+|---|---|---|
+| Every column screened on its own for signal the blend misses (`exp40.py`, details in the next section) | The largest of 692 signals must pass the chance line of 3.72 | The largest is 2.63. Nothing |
+| Six feature ideas added to the compact blend (`exp41.py`): weight change from day 1 to day 85 with a cachexia flag, heart rate on fixed days, timing of earlier (neo)adjuvant drug therapy, one composite of the five questionnaire scores, a steadier ECOG, any serious adverse event | +0.003, 2 standard errors, held-out groups not worse, then a repeat on fresh folds | The best is weight change at +0.0007 (standard error 0.0005). The other five lie between −0.0014 and +0.0002, all six together −0.0013. None kept |
+| A separate model for "who progresses first", the core of the winning two-part scores (`exp42.py`) | It must beat the blend by 0.01 on pairs where both patients progressed | It is 0.010 to 0.022 worse there. Stopped |
+| NVIDIA Kumo Tabular as a fifth voter (`exp37.py`, `exp38.py`, details below) | +0.003, 2 standard errors, 0.001 above a control | +0.0015 (standard error 0.0014). Not kept |
+
+- **Reviews and tests agree: the compact blend is at the limit of what these columns can tell.** The expected gain of every idea was zero to 0.005, and every one we could test came out under 0.001.
+- **The blend knows "who progresses" far better than "who progresses first".** It ranks pairs in which only one patient progressed at 0.69, and pairs in which both progressed at 0.59 (`exp42.py`). The order among patients who all progress is close to unpredictable from these columns.
+- **Weight loss and a faster resting heart rate do point the way the literature says,** towards earlier progression (z of about 1.8 to 1.9 against what the blend leaves unexplained). The effect is real but too small to move the ranking.
+- **The timing of earlier treatment could only be built for any drug.** The published "endocrine resistance" category needs the drug class, and that column is a numbered code we may not decode.
+
 **What a top-10 finish would take: being different, not being slightly better (1 January).** The goal set on 1 January is a place in the top 10 of about 5,300 teams. Two measurements on our own data and one simulation say what that needs.
 
 *1. How far luck separates two honest models* (`exp39.py`). From cached out-of-fold predictions, 373 training patients were drawn 300 times per seed, the size of the registry half of the final ranking. Each model was scored against the compact blend on the same draw.
@@ -428,6 +456,27 @@ The trial-half agreement is measured on registry patients, the only ones with ou
 | Tests with |z| above 2: found, and expected by chance | 25 and 31.5 |
 
 Nothing stands out, in the questionnaire scores (largest 1.3) or anywhere else. Whatever the masked columns hold, on registry patients it adds nothing that our blend does not already use.
+
+*4. Which two of our submissions to pick* (`research/sims/pick_pairs.py`, no competition data). A submission is a registry half and a trial half, and what we know about the two differs.
+
+- **Registry halves can be tested.** Our folds (1,146 patients) put the recipe 0.016 behind the compact blend. The public board (about 201 patients) puts it 0.015 ahead. Weighted by sample size, the recipe is expected to be 0.012 behind, with a standard deviation of 0.007. That is about 0.006 on the whole score. The chance that it is truly the better half is about 4%; the chance that it wins on the 373 final patients is about 20%.
+- **Trial halves cannot be tested.** The only evidence is the public board on about 121 patients: the recipe is 0.009 ahead of the compact blend, with a standard error of 0.023.
+
+The simulation draws the true gaps from these beliefs, adds the luck of the final patients, and gives the expected final score of the better of two picks. All figures are relative to version 3 alone.
+
+| Pair | What the second pick insures against | Main case | If mixing two trial models gives no bonus | If the public board is right about registry patients | Spread between the two |
+|---|---|---|---|---|---|
+| 8 and 15 (3 and 8 is the same within 0.0001) | The trial half: recipe or compact blend | +0.0049 | +0.0049 | +0.0049 | 0.011 |
+| 8 and 14 | The trial half: recipe or half and half | +0.0046 | +0.0033 | +0.0046 | 0.006 |
+| 12 and 14 (settled on 1 January) | The registry half: recipe or mostly compact | +0.0037 | +0.0012 | +0.0118 | 0.006 |
+| 9 and 12 (what Kaggle takes if nothing is ticked; version 11 may stand in for 9) | Nothing in the registry half: both use the recipe | −0.0014 | −0.0027 | +0.0118 | 0.005 |
+
+"Main case" combines folds and public board for the registry half, lets true gaps between trial halves be about 0.015, and assumes that a half-and-half mix of two trial models is 0.005 above the midpoint of its parts, as it is on registry patients. Version 8 is the compact blend for registry patients and the recipe for trial patients (public score 0.699).
+
+- **Ticking by hand matters most.** Kaggle's default, our two best public scores, is expected to end about 0.005 below the settled pair, because both use the registry half that our folds rate lower.
+- **The settled pair insures the half we can test and shares the half nobody can test.** A pair that keeps the compact registry half in both picks and splits the trial half is expected to end 0.001 to 0.004 higher. It loses about 0.007 in the less likely case that the public board is right about registry patients.
+- **The same pair has about twice the spread,** which is what a top-10 or top-100 place needs. Both of its picks have lower public scores (0.699 and 0.70) than version 12 (0.708).
+- **These gaps are small and rest on assumptions about trial patients that cannot be checked.** Whether to change the picks is a decision for the team, not a finding.
 
 **The NVIDIA Kumo Tabular test (1 January): not kept, nothing submitted.** The plan of 1 January was to add NVIDIA's pretrained table model as a fifth voter if it passed a bar fixed beforehand. It did not pass, so versions 16 to 20 were not built or submitted, and the final picks stay versions 14 and 12.
 
@@ -581,11 +630,11 @@ Rules for accepting a change:
 - **Trial half:** judge a change by our own tests first, then by place. Luck alone (one standard deviation) moves the total by 0.003 to 0.004 for models as alike as versions 2 and 3, and by 0.006 for a clearly different one such as boosted trees alone. Believe a gain of three times that, and treat twice that as a hint. Every extra try makes a lucky win more likely, so keep the number of tries small.
 - **Final two picks:** settled on 1 January 2027 as versions 14 and 12 (see "The final picks, settled on 1 January 2027"). The first rule, version 3 plus one clearly different model, was replaced when versions 8 and 9 showed that our folds and the board disagree on the registry half. Tick them by hand; otherwise Kaggle takes the two best public scores.
 
-**What is left to do.** State on 1 January 2027. Versions 14 and 15 are submitted and scored, and the two final picks are settled as versions 14 and 12. The NVIDIA model was tested the same day and not kept, so the submissions approved for it (versions 16 to 20) were not used; any new submission needs a new yes.
+**What is left to do.** State on 1 January 2027, after the second literature round. Our best public score is still 0.71 (version 12). Nothing was submitted after version 15: the NVIDIA model and six further feature ideas were tested and not kept. Any new submission needs a new yes.
 
-1. Tick versions 14 and 12 by hand on the submissions page before 18 March. The table under "The final picks, settled on 1 January 2027" says how to find them.
-2. Stop changing the model. Further changes need new information: a host answer on the open rules questions, or new columns.
-3. Follow what the host decides about leaderboard reading.
+1. **Decide the two final picks, then tick them by hand on the submissions page before 18 March.** As settled they are versions 14 and 12. "Which two of our submissions to pick" above shows an alternative, versions 8 and 15, and what each pair insures against. If nothing is ticked, Kaggle takes our two best public scores, version 12 and version 9 or 11 (the last two show the same score), which is expected to be the worst of the choices.
+2. **Stop searching for a better model in this data.** Two rounds of reviews and about 190 tests agree that there is none. Further work needs new information: a host answer on the open rules questions, new columns, or a public finding that passes our bar.
+3. **Follow what the host decides** about leaderboard reading and about outside patient data. Either ruling could change the plan.
 
 ## Open questions only a person can settle
 
@@ -613,5 +662,6 @@ A draft post for questions 1 to 3 is at the end of [the discussion digest](liter
 | [10](literature/10_public_notebooks.md) | Teardown of 24 public notebooks |
 | [11](literature/11_discussion_digest.md) | The discussion forum up to 28 December: host rulings, open questions, what others measured |
 | [Research report](reports/Survival%20model%20drawbacks%20and%20fixes.md) | How our four rankers work, their drawbacks, and which fixes the literature supports. The six underlying notes and our own test results are in `research/research_notes/Survival model drawbacks and fixes/` |
+| [Research report](reports/Levers%20beyond%20the%20model%20ceiling.md) | The second literature round of 1 January: what is left beyond a slightly better model, and the decisions that are the team's to make. The nine underlying notes and our own checks are in `research/research_notes/Levers beyond the model ceiling/` |
 
 Many medical papers could be read only as abstracts, because the sites block automated access. Each file marks its sources as full text, abstract or snippet. Check a figure at its source before quoting it in public.
