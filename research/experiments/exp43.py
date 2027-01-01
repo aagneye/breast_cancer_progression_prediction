@@ -7,15 +7,19 @@ with the weights averaged over the last quarter of training and 8 random starts 
   pair   a small network with the pair loss our pair ranker uses, compact columns
   tabm   8 networks that share most weights and differ by a scaling per member, Cox loss, compact columns
 
-Settings. Width 64, two layers, dropout 0.4. The number of steps and the weight decay come from a pilot of six
-combinations on folds of seed 99, by the network's own C-index, before any blend is looked at.
+Settings. Width 64, two layers. The number of steps and the dropout come from a pilot on folds of seed 99, by the
+network's own C-index, before any blend is looked at. The first pilot (100, 250 or 600 steps, weight decay 0.01 or
+0.3) chose the shortest training for all four networks and showed no effect of the decay, so the range was widened
+downwards and the decay replaced by dropout. The blend run of the first pilot was stopped before it printed anything.
+A network whose own C-index in the pilot is below 0.62 stays out of the average and is not tried as a voter.
 
 Candidates, fixed before looking, all equal votes added to the compact blend (cox, pairs, rmst, aft):
   +res, +wide, +pair, +tabm    one network as a fifth voter
-  +nets                        the average of the four networks as a fifth voter
+  +nets                        the average of the networks as a fifth voter
   +nets +kumo                  that average and NVIDIA's Kumo Tabular (cached, exp37.py) as fifth and sixth voters
+  all small gains              as the line above, with the multi-target linear model (exp44.py) in place of ridge Cox
 Bar: gain of at least 0.003 on the 20 folds and at least 2 fold standard errors, held-out groups not worse than
--0.001. Six candidates are tried at once, so whatever passes must gain at least 0.003 again on fresh folds (seeds
+-0.001. Up to seven candidates are tried at once, so whatever passes must gain at least 0.003 again on fresh folds (seeds
 31 to 34; for Kumo that needs a new run on Kaggle). Prints aggregates only.
 
 Needs torch: .venv-fm/Scripts/python.exe exp43.py pilot | run | confirm <candidate>..."""
@@ -30,14 +34,14 @@ from pfs99.prep import Prep
 
 NETS = {"res": (CORE, "cox"), "wide": (("recipe_patient", "recipe_counts", "recipe_state", "recipe_prior"), "cox"),
         "pair": (CORE, "pair"), "tabm": (CORE, "cox")}
-LENGTHS, DECAYS = (100, 250, 600), (.01, .3)
-STARTS, WIDTH, DROP, RATE, EARLY, FRESH = 8, 64, .4, 2e-3, 96, (31, 32, 33, 34)
+LENGTHS, DROPS = (15, 30, 50, 75, 100, 150), (.2, .4, .7)
+STARTS, WIDTH, DECAY, RATE, EARLY, FRESH = 8, 64, .1, 2e-3, 96, (31, 32, 33, 34)
 CHOSEN = ROOT + "/outputs/exp43_pilot.json"
 ns = lambda v: norm.ppf(rankdata(v) / (len(v) + 1))
 data = lru_cache(1)(exp4.data)
 
 
-def train(kind, X, t, e, new, lengths, decay, seed=0):
+def train(kind, X, t, e, new, lengths, drop, seed=0):
     """Average standardised risk of the new patients over all random starts, for each length of training. One run
     serves all lengths: the weights are averaged over the last quarter before each length is reached."""
     import torch
@@ -58,7 +62,7 @@ def train(kind, X, t, e, new, lengths, decay, seed=0):
         for i in range(2):
             if R: h = h * R[i]
             h = f.silu(h @ W[i] + B[i])
-            if training: h = h * (torch.rand(h.shape, generator=g) > DROP) / (1 - DROP)
+            if training: h = h * (torch.rand(h.shape, generator=g) > drop) / (1 - drop)
         out = h @ W[2]
         return (x @ L[0] + .5 * out if line else out)[..., 0]
 
@@ -72,7 +76,7 @@ def train(kind, X, t, e, new, lengths, decay, seed=0):
             return (f.softplus(-(r[:, rows[some]][:, :, None] - r[:, None, :])) * later[some]).sum((1, 2)) / later[some].sum()
         return -(r[:, ev] - torch.logcumsumexp(r[:, order], 1)[:, last]).mean(1)
 
-    opt = torch.optim.AdamW([{"params": W + L, "weight_decay": decay}, {"params": B + R, "weight_decay": 0.}], lr=RATE)
+    opt = torch.optim.AdamW([{"params": W + L, "weight_decay": DECAY}, {"params": B + R, "weight_decay": 0.}], lr=RATE)
     mean, n, done = {k: [torch.zeros_like(p) for p in params] for k in lengths}, dict.fromkeys(lengths, 0), {}
     for step in range(1, max(lengths) + 1):
         opt.zero_grad(); loss(net(X, True)).sum().backward(); opt.step()
@@ -95,11 +99,11 @@ def folds(t, e, seeds):
 
 
 def fit(job):
-    kind, key, seeds, lengths, decay = job; F, t, e = data()
+    kind, key, seeds, lengths, drop = job; F, t, e = data()
     a, b = (exp4.splits(F, t, e) if key.startswith("shift") else folds(t, e, seeds))[key]
     X = F[[c for c in F if block(c) in NETS[kind][0]]]; p = Prep().fit(X[a])
-    out = train(kind, p.transform(X[a]), t[a].astype(float), e[a].astype(float), p.transform(X[b]), lengths, decay)
-    return (kind, key, decay), {k: ns(v) for k, v in out.items()}
+    out = train(kind, p.transform(X[a]), t[a].astype(float), e[a].astype(float), p.transform(X[b]), lengths, drop)
+    return (kind, key, drop), {k: ns(v) for k, v in out.items()}
 
 
 def classic(job):
@@ -111,28 +115,30 @@ def main(mode, names):
     F, t, e = data()
     if mode == "pilot":
         S = folds(t, e, (99,))
-        with ProcessPoolExecutor(5) as ex: got = dict(ex.map(fit, [(k, s, (99,), LENGTHS, d) for k in NETS for d in DECAYS for s in S]))
-        grid = [(n, d) for n in LENGTHS for d in DECAYS]
-        T = pd.DataFrame({k: [np.mean([c_index(t[S[s][1]], e[S[s][1]], got[k, s, d][n]) for s in S]) for n, d in grid] for k in NETS}, index=[f"{n} steps, decay {d}" for n, d in grid])
-        print(T.round(4).to_string()); json.dump({k: grid[int(T[k].to_numpy().argmax())] for k in NETS}, open(CHOSEN, "w")); print("chosen:", open(CHOSEN).read()); return
+        with ProcessPoolExecutor(5) as ex: got = dict(ex.map(fit, [(k, s, (99,), LENGTHS, d) for k in NETS for d in DROPS for s in S]))
+        grid = [(n, d) for n in LENGTHS for d in DROPS]
+        T = pd.DataFrame({k: [np.mean([c_index(t[S[s][1]], e[S[s][1]], got[k, s, d][n]) for s in S]) for n, d in grid] for k in NETS}, index=[f"{n} steps, dropout {d}" for n, d in grid])
+        print(T.round(4).to_string()); json.dump({k: grid[int(T[k].to_numpy().argmax())] for k in NETS if T[k].max() >= .62}, open(CHOSEN, "w")); print("chosen:", open(CHOSEN).read()); return
     chosen = json.load(open(CHOSEN)); fresh = mode == "confirm"; seeds = FRESH if fresh else SEEDS
-    S = folds(t, e, seeds) if fresh else exp4.splits(F, t, e)
+    use = list(chosen); S = folds(t, e, seeds) if fresh else exp4.splits(F, t, e)
     with ProcessPoolExecutor(5) as ex:
-        got = {(k, s): v[chosen[k][0]] for (k, s, d), v in ex.map(fit, [(k, s, seeds, (chosen[k][0],), chosen[k][1]) for k in NETS for s in S])}
+        got = {(k, s): v[chosen[k][0]] for (k, s, d), v in ex.map(fit, [(k, s, seeds, (chosen[k][0],), chosen[k][1]) for k in use for s in S])}
         if fresh: old = dict(ex.map(classic, [(m, s, seeds) for m in NAMES for s in S]))
     if not fresh:
         z = np.load(ROOT + "/outputs/members.npz"); old = {(m, s): z[f"{m}|core|{s}"] for m in NAMES for s in S}
     np.savez_compressed(ROOT + f"/outputs/member_nets{'_fresh' if fresh else ''}.npz", **{f"{k}|{s}": v for (k, s), v in got.items()})
-    four = {s: [ns(old[m, s]) for m in NAMES] for s in S}; nets = {s: ns(np.mean([got[k, s] for k in NETS], axis=0)) for s in S}
-    C = {"compact blend": {s: np.mean(four[s], axis=0) for s in S}, **{f"+{k}": {s: np.mean(four[s] + [got[k, s]], axis=0) for s in S} for k in NETS},
+    four = {s: [ns(old[m, s]) for m in NAMES] for s in S}; nets = {s: ns(np.mean([got[k, s] for k in use], axis=0)) for s in S}
+    C = {"compact blend": {s: np.mean(four[s], axis=0) for s in S}, **{f"+{k}": {s: np.mean(four[s] + [got[k, s]], axis=0) for s in S} for k in use},
          "+nets": {s: np.mean(four[s] + [nets[s]], axis=0) for s in S}}
     if not fresh:
         q = np.load(ROOT + "/outputs/member_kumo.npz")
         C["+nets +kumo"] = {s: np.mean(four[s] + [nets[s], ns(q[f"kumo|core|{s}"])], axis=0) for s in S}
+        m = np.load(ROOT + "/outputs/member_sample.npz")
+        C["all small gains"] = {s: np.mean([v for n, v in zip(NAMES, four[s]) if n != "cox"] + [m[f"multi|{s}"], nets[s], ns(q[f"kumo|core|{s}"])], axis=0) for s in S}
     cv, held = [s for s in S if s.startswith("cv")], [s for s in S if s.startswith("shift")]
     score = lambda P, keys: np.array([c_index(t[S[s][1]], e[S[s][1]], P[s]) for s in keys]); base = C["compact blend"]
     print("each network alone, and its rank correlation with the compact blend:")
-    for k in [*NETS, "average of the four"]:
+    for k in [*use, "average of them"]:
         P = {s: nets[s] if k.startswith("average") else got[k, s] for s in S}
         print(f"  {k:20} C {score(P, cv).mean():.4f}" + (f"  held-out {score(P, held).mean():.4f}" if held else "") + f"  agreement {np.mean([spearmanr(P[s], base[s])[0] for s in cv]):.3f}")
     print(f"compact blend C {score(base, cv).mean():.4f}" + (f", held-out {score(base, held).mean():.4f}" if held else "")); rows = []
