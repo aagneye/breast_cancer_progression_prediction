@@ -233,7 +233,7 @@ The stronger-shrinkage row shows why we use fresh folds: the gain came from choo
 
 This agrees with the literature: five benchmarks found no reliable gain ([review 07](literature/07_domain_shift.md)).
 
-**We are at the limit of this data.** Eight model types that work in different ways score between 0.628 and 0.649 on their own, and no mix passes 0.650. More columns make it worse. Others report the same: one team raised its cross-validation from 0.63 to 0.655 and every submission still scored 0.70; another has 0.661 and 0.71 (topics 773131 and 771706). **So 0.70 to 0.71 looks like the level of a clean model.** We are at 0.69, which is within noise of that.
+**Every model type we tried stops at about the same level.** Eight model types that work in different ways score between 0.628 and 0.649 on their own, and no mix passes 0.650. More columns make it worse. Others report the same: one team raised its cross-validation from 0.63 to 0.655 and every submission still scored 0.70; another has 0.661 and 0.71 (topics 773131 and 771706). **So 0.70 to 0.71 looks like the level of a clean model.** We are at 0.69, which is within noise of that.
 
 **Two overlapping groups are hardest to rank** when the model is trained without them: patients with no prior drug record (0.601) and de novo patients (0.606). Patients with recurrent disease reach 0.651.
 
@@ -379,7 +379,7 @@ Several rows on that page show 0.70 or 0.71, so go by the description, not by th
 - **Version 15 is the reserve.** The plan named it the evidence-only pick. Its trial half is the compact blend, which scored 0.006 lower than the half-and-half blend on the board, and its small lift now has version 13 against it.
 - **If we tick nothing, Kaggle takes our two best public scores.** Today those are versions 12 and 9 or 11, which share the registry half and so cover only one reading.
 
-**The second literature round (1 January): nine reviews, four checks, and no better model.** After the NVIDIA test failed, nine new reviews looked for levers that the first ten reviews and about 180 tests had not covered. The strongest idea of each review was then tested on our data, with the bar written into the script and committed before the result existed. The digest to read is [Levers beyond the model ceiling](reports/Levers%20beyond%20the%20model%20ceiling.md). The notes, with every claim marked as read in full, abstract only or estimated, are in `research/research_notes/Levers beyond the model ceiling/`.
+**The second literature round (1 January): nine reviews, four checks, and no idea that passed the bar.** After the NVIDIA test failed, nine new reviews looked for levers that the first ten reviews and about 180 tests had not covered. The strongest idea of each review was then tested on our data, with the bar written into the script and committed before the result existed. The digest to read is [Levers beyond the model ceiling](reports/Levers%20beyond%20the%20model%20ceiling.md). The notes, with every claim marked as read in full, abstract only or estimated, are in `research/research_notes/Levers beyond the model ceiling/`.
 
 | Review | What it found | Honest expected gain in C-index |
 |---|---|---|
@@ -402,7 +402,7 @@ The checks on our data, on the usual 20 folds and 7 held-out groups:
 | A separate model for "who progresses first", the core of the winning two-part scores (`exp42.py`) | It must beat the blend by 0.01 on pairs where both patients progressed | It is 0.010 to 0.022 worse there. Stopped |
 | NVIDIA Kumo Tabular as a fifth voter (`exp37.py`, `exp38.py`, details below) | +0.003, 2 standard errors, 0.001 above a control | +0.0015 (standard error 0.0014). Not kept |
 
-- **Reviews and tests agree: the compact blend is at the limit of what these columns can tell.** The expected gain of every idea was zero to 0.005, and every one we could test came out under 0.001.
+- **None of these ideas passed, but that is not proof that no better model exists.** The expected gain of every idea was zero to 0.005. In our tests the NVIDIA model gave the most, +0.0015, and the rest came out under 0.001. One review puts the remaining room at up to +0.01 to +0.02. Our learning curve also still rises by 0.014 per doubling of training patients (`exp28.py`), so part of the limit is the number of patients and not only the columns.
 - **The blend knows "who progresses" far better than "who progresses first".** It ranks pairs in which only one patient progressed at 0.69, and pairs in which both progressed at 0.59 (`exp42.py`). The order among patients who all progress is close to unpredictable from these columns.
 - **Weight loss and a faster resting heart rate do point the way the literature says,** towards earlier progression (z of about 1.8 to 1.9 against what the blend leaves unexplained). The effect is real but too small to move the ranking.
 - **The timing of earlier treatment could only be built for any drug.** The published "endocrine resistance" category needs the drug class, and that column is a numbered code we may not decode.
@@ -632,8 +632,8 @@ Rules for accepting a change:
 
 **What is left to do.** State on 1 January 2027, after the second literature round. Our best public score is still 0.71 (version 12). Nothing was submitted after version 15: the NVIDIA model and six further feature ideas were tested and not kept. Any new submission needs a new yes.
 
-1. **Decide the two final picks, then tick them by hand on the submissions page before 18 March.** As settled they are versions 14 and 12. "Which two of our submissions to pick" above shows an alternative, versions 8 and 15, and what each pair insures against. If nothing is ticked, Kaggle takes our two best public scores, version 12 and version 9 or 11 (the last two show the same score), which is expected to be the worst of the choices.
-2. **Stop searching for a better model in this data.** Two rounds of reviews and about 190 tests agree that there is none. Further work needs new information: a host answer on the open rules questions, new columns, or a public finding that passes our bar.
+1. **Shortly before 18 March: decide the two final picks and tick them by hand on the submissions page.** There is no need to do this earlier, because a better model may come first. As they stand they are versions 14 and 12. "Which two of our submissions to pick" above shows an alternative, versions 8 and 15, and what each pair insures against. If nothing is ticked, Kaggle takes our two best public scores, version 12 and version 9 or 11 (the last two show the same score), which is expected to be the worst of the choices.
+2. **Keep searching for a better model, with ideas not tried before.** About 190 tests have not passed the bar, so repeating them is wasted time. The most promising direction is methods that learn more from each patient, because the learning curve still rises.
 3. **Follow what the host decides** about leaderboard reading and about outside patient data. Either ruling could change the plan.
 
 ## Open questions only a person can settle
