@@ -1,6 +1,6 @@
 # What we know, and how we plan to win
 
-State on 1 January 2027. This is the page to read first. It condenses ten literature reviews, a [research report on fixing the models](reports/Survival%20model%20drawbacks%20and%20fixes.md), the discussion forum, 24 public notebooks and the full leaderboard. The section "What the real data shows" holds our own results. Other numbers come from papers, the forum, our simulations or other people's notebooks. **Our best public score is 0.71 (version 12, about 0.708 before rounding; median 0.70). Versions 1 to 7 showed 0.69. Version 12 uses our own copy of a public recipe with many more columns for registry patients. For trial patients it averages that recipe with our compact blend. Our own folds rank the recipe 0.016 below version 3 on registry patients, so the leaderboard and our folds disagree; see "Reading versions 8 and 9" and "Reading versions 11 to 13".** Three findings of 28 December matter most. About 170 variants and six new literature reviews have not produced a model that beats version 3 in our own tests (see "How each ranker works, and where it fails"). A public notebook now shows how scores near 0.80 are made: by rebuilding outcomes from the leaderboard itself, which its authors expect to fail in the final ranking. And the public notebooks at 0.73 to 0.74 fit their weights to public scores (see "How to read the scores above 0.75").
+State on 1 January 2027. This is the page to read first. It condenses ten literature reviews, a [research report on fixing the models](reports/Survival%20model%20drawbacks%20and%20fixes.md), the discussion forum, 24 public notebooks and the full leaderboard. The section "What the real data shows" holds our own results. Other numbers come from papers, the forum, our simulations or other people's notebooks. **Our best public score is 0.71 (version 12, about 0.708 before rounding; median 0.70). Versions 1 to 7 showed 0.69. Version 12 uses our own copy of a public recipe with many more columns for registry patients. For trial patients it averages that recipe with our compact blend. Our own folds rank the recipe 0.016 below version 3 on registry patients, so the leaderboard and our folds disagree; see "Reading versions 8 and 9" and "Reading versions 11 to 13". The two final picks are settled as versions 14 and 12; they still have to be ticked on Kaggle.** Three findings of 28 December matter most. About 170 variants and six new literature reviews have not produced a model that beats version 3 in our own tests (see "How each ranker works, and where it fails"). A public notebook now shows how scores near 0.80 are made: by rebuilding outcomes from the leaderboard itself, which its authors expect to fail in the final ranking. And the public notebooks at 0.73 to 0.74 fit their weights to public scores (see "How to read the scores above 0.75").
 
 ## The problem in four sentences
 
@@ -360,11 +360,22 @@ The plan says that "in between" means the half-and-half average. For version 12 
 - **The picks below are unchanged.** Both results are the ones written down as expected before the submissions, so they are no reason to change the picks.
 - **The approved list of submissions is finished.** Six went in (versions 10 to 15); the age test was dropped after `exp36.py`. Any further submission needs a new yes.
 
-**The final picks as they stand.** Versions 14 and 15 are scored. The choice is still to be settled and ticked by hand before 18 March.
+**The final picks, settled on 1 January 2027: versions 14 and 12.** Both are scored and complete on Kaggle. They are not ticked yet. That is done by hand on the competition's submissions page, by the account owner, before 18 March.
+
+| Pick | Version | Registry half | Trial half | Public score | How to find it on the submissions page |
+|---|---|---|---|---|---|
+| 1 | 14 | Three quarters compact blend, one quarter recipe | Half compact blend, half recipe | 0.70 (0.695 to 0.705) | Description starts "v14:"; submitted 1 Jan 2027, 00:05 UTC; ref 60790893; version 14 of our notebook |
+| 2 | 12 | Recipe | Half compact blend, half recipe | 0.71 (about 0.7081) | Description starts "v12:"; submitted 31 Dec 2026, 14:10 UTC; ref 60773700; version 12 of our notebook |
+
+Several rows on that page show 0.70 or 0.71, so go by the description, not by the score.
 
 - **Pick 1: version 14.** Its registry half is the one our folds prefer, with a quarter of the recipe that costs nothing there.
 - **Pick 2: version 12,** the best public score. Its registry half is the recipe that the board prefers.
 - **The two differ only in the registry half.** That is where our folds and the board disagree most (0.008 in the score either way). Both use the half-and-half trial blend: it has the best public score of the three trial halves and loses little in our folds.
+- **Kaggle counts the better of the two, so both readings are covered.** If our folds hold for the hidden registry patients, version 14 should end about 0.008 ahead. If the public board holds, version 12 should end ahead, as it does there by 0.003 to 0.013. The final ranking uses about 373 registry patients and 225 trial patients that the public board does not use.
+- **Both picks can be rebuilt from the repository.** `python scripts/build_notebook.py --registry CheckedRegistry --trial HedgedTrial` gives the notebook of version 14 byte for byte (code as of commit `6aa69e7`). `--registry RecipeBlend --trial HedgedTrial` gives the notebook of version 12 plus two classes that were added afterwards and that version 12 does not use. Kaggle keeps the exact notebooks as versions 14 and 12 of our private notebook.
+- **Rules check of the two picks.** Masked columns enter only as numbered codes. Neither pick uses outside data or published effects. The recipe is our own code, written from the description of a public notebook. No blend weight, threshold or seed was fitted to public scores; the public board was used only to choose between whole models, and for versions 10 to 15 by rules written down beforehand. Version 14 reads one summary of the hidden rows, whether a classifier can tell them from the training rows, to choose its registry blend. The host has called unsupervised use of test features generally acceptable (topic 771221).
+- **What would reopen the choice.** A host ruling that touches either pick, or new information that allows a better model. Until then the model stays as it is.
 - **Version 15 is the reserve.** The plan named it the evidence-only pick. Its trial half is the compact blend, which scored 0.006 lower than the half-and-half blend on the board, and its small lift now has version 13 against it.
 - **If we tick nothing, Kaggle takes our two best public scores.** Today those are versions 12 and 9 or 11, which share the registry half and so cover only one reading.
 
@@ -477,14 +488,13 @@ Rules for accepting a change:
 - **Everywhere:** choose features inside the folds. One participant raised cross-validation by about 0.01 with columns of random numbers (topic 772146).
 - **Registry half:** gain of at least 0.005 for a new feature group, or 0.007 for a new model type, in repeated cross-validation. Double that when picking the best of many variants.
 - **Trial half:** judge a change by our own tests first, then by place. Luck alone (one standard deviation) moves the total by 0.003 to 0.004 for models as alike as versions 2 and 3, and by 0.006 for a clearly different one such as boosted trees alone. Believe a gain of three times that, and treat twice that as a hint. Every extra try makes a lucky win more likely, so keep the number of tries small.
-- **Final two picks:** version 3, which was never tuned on the leaderboard, and one clearly different model. Choose them by hand; otherwise Kaggle takes the two best public scores.
+- **Final two picks:** settled on 1 January 2027 as versions 14 and 12 (see "The final picks, settled on 1 January 2027"). The first rule, version 3 plus one clearly different model, was replaced when versions 8 and 9 showed that our folds and the board disagree on the registry half. Tick them by hand; otherwise Kaggle takes the two best public scores.
 
-**What is left to do.** State on 1 January 2027. Versions 14 and 15 are submitted and scored, and the approved list of submissions is finished.
+**What is left to do.** State on 1 January 2027. Versions 14 and 15 are submitted and scored, the approved list of submissions is finished, and the two final picks are settled as versions 14 and 12.
 
-1. Settle the two final picks. As it stands: versions 14 and 12.
-2. Tick both picks by hand on the submissions page before 18 March.
-3. Stop changing the model after that. Further changes need new information: a host answer on the open rules questions, or new columns.
-4. Follow what the host decides about leaderboard reading.
+1. Tick versions 14 and 12 by hand on the submissions page before 18 March. The table under "The final picks, settled on 1 January 2027" says how to find them.
+2. Stop changing the model. Further changes need new information: a host answer on the open rules questions, or new columns.
+3. Follow what the host decides about leaderboard reading.
 
 ## Open questions only a person can settle
 
