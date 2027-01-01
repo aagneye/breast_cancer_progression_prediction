@@ -1,6 +1,6 @@
 # What we know, and how we plan to win
 
-State on 1 January 2027. This is the page to read first. It condenses ten literature reviews, a [research report on fixing the models](reports/Survival%20model%20drawbacks%20and%20fixes.md), the discussion forum, 24 public notebooks and the full leaderboard. The section "What the real data shows" holds our own results. Other numbers come from papers, the forum, our simulations or other people's notebooks. **Our best public score is 0.71 (version 12, about 0.708 before rounding; median 0.70). Versions 1 to 7 showed 0.69. Version 12 uses our own copy of a public recipe with many more columns for registry patients. For trial patients it averages that recipe with our compact blend. Our own folds rank the recipe 0.016 below version 3 on registry patients, so the leaderboard and our folds disagree; see "Reading versions 8 and 9" and "Reading versions 11 to 13". The two final picks are settled as versions 14 and 12; they still have to be ticked on Kaggle.** Three findings of 28 December matter most. About 170 variants and six new literature reviews have not produced a model that beats version 3 in our own tests (see "How each ranker works, and where it fails"). A public notebook now shows how scores near 0.80 are made: by rebuilding outcomes from the leaderboard itself, which its authors expect to fail in the final ranking. And the public notebooks at 0.73 to 0.74 fit their weights to public scores (see "How to read the scores above 0.75").
+State on 1 January 2027. This is the page to read first. It condenses ten literature reviews, a [research report on fixing the models](reports/Survival%20model%20drawbacks%20and%20fixes.md), the discussion forum, 24 public notebooks and the full leaderboard. The section "What the real data shows" holds our own results. Other numbers come from papers, the forum, our simulations or other people's notebooks. **Our best public score is 0.71 (version 12, about 0.708 before rounding; median 0.70). Versions 1 to 7 showed 0.69. Version 12 uses our own copy of a public recipe with many more columns for registry patients. For trial patients it averages that recipe with our compact blend. Our own folds rank the recipe 0.016 below version 3 on registry patients, so the leaderboard and our folds disagree; see "Reading versions 8 and 9" and "Reading versions 11 to 13". The two final picks are settled as versions 14 and 12; they still have to be ticked on Kaggle. NVIDIA's pretrained table model was tested on 1 January and added too little to keep, so nothing new was submitted; see "The NVIDIA Kumo Tabular test".** Three findings of 28 December matter most. About 170 variants and six new literature reviews have not produced a model that beats version 3 in our own tests (see "How each ranker works, and where it fails"). A public notebook now shows how scores near 0.80 are made: by rebuilding outcomes from the leaderboard itself, which its authors expect to fail in the final ranking. And the public notebooks at 0.73 to 0.74 fit their weights to public scores (see "How to read the scores above 0.75").
 
 ## The problem in four sentences
 
@@ -60,12 +60,12 @@ Licences also rule out the best-known names, because the sponsor must be able to
 
 | Verdict | Models |
 |---|---|
-| Tested as an extra voter without fine-tuning, no useful gain | SurvivalPFN v0.1 (Apache-2.0), Amazon Mitra v1 and v2 (Apache-2.0) |
-| Maybe later | TabICL v2 (BSD-3), NVIDIA Kumo Tabular (OpenMDW) |
+| Tested as an extra voter without fine-tuning, no useful gain | SurvivalPFN v0.1 (Apache-2.0), Amazon Mitra v1 and v2 (Apache-2.0), NVIDIA Kumo Tabular large (OpenMDW 1.1) |
+| Not tested by us | TabICL v2 (BSD-3) |
 | Not allowed: non-commercial licence | TabPFN 2.5 and later, Google TabFM, TimesFM 3.0, LimiX-2, EXAONE Tabular, MOTOR, CLMBR |
 | Skip | Medical language models: masked columns take away the meaning they need |
 
-Measured gain from the first row: at most 0.002 on either half, within noise. Our bar was 0.007. The "maybe later" models are of the same kind, so we do not expect more from them.
+Measured gain from the first row: at most 0.002 on either half, within noise. Our bar was 0.007 for the first two models and 0.003 for Kumo Tabular, which gained 0.0015 (see "The NVIDIA Kumo Tabular test"). Another team reports that TabICL v2 added nothing to their models (forum topic 775231), so we do not expect more from it.
 
 ## The model we built
 
@@ -379,6 +379,47 @@ Several rows on that page show 0.70 or 0.71, so go by the description, not by th
 - **Version 15 is the reserve.** The plan named it the evidence-only pick. Its trial half is the compact blend, which scored 0.006 lower than the half-and-half blend on the board, and its small lift now has version 13 against it.
 - **If we tick nothing, Kaggle takes our two best public scores.** Today those are versions 12 and 9 or 11, which share the registry half and so cover only one reading.
 
+**The NVIDIA Kumo Tabular test (1 January): not kept, nothing submitted.** The plan of 1 January was to add NVIDIA's pretrained table model as a fifth voter if it passed a bar fixed beforehand. It did not pass, so versions 16 to 20 were not built or submitted, and the final picks stay versions 14 and 12.
+
+What was done:
+
+- **The model was fetched inside Kaggle, not to this computer.** A private notebook with internet (`day-99-kumo-files`) got the package `structured-data-models` 0.4.0 from PyPI (Apache-2.0) and the weights from Hugging Face `nvidia/Kumo-Tabular` (OpenMDW 1.1). It used the large size: 214 million parameters, 855 MB. The hashes of the wheel and the weights are pinned in `research/experiments/exp37_kaggle.py`.
+- **The fold test ran offline on Kaggle's T4 GPU** (`exp37.py`, private notebook `day-99-kumo-fold-test`), on the same 20 folds and 7 held-out groups as every earlier test. All 54 splits took 15 minutes.
+- **The settings were fixed beforehand and not tuned.** They follow a public report (forum topic 775231): three questions ("progressed by day 365, 730, 1,095?"), patients who left before that day skipped for that question, 8 estimators, 3 runs, no fine-tuning. The risk is the mean of the nine answers.
+- **The control** is extra trees asked the same three questions on the same columns (`exp38.py`). It shows what any reasonable extra voter adds.
+- **The bar was committed before the fold results existed** (commit `0f5aa94`).
+
+Result on the compact blend for registry patients, which scores 0.6491 alone:
+
+| Added voter | Share | Gain in 20 folds | Standard error | Folds won | Gain in 7 held-out groups | Groups won |
+|---|---|---|---|---|---|---|
+| Kumo Tabular | 25% | +0.0013 | 0.0007 | 16 | +0.0018 | 5 |
+| Kumo Tabular | 50% | +0.0015 | 0.0014 | 14 | +0.0013 | 5 |
+| Control (extra trees) | 25% | +0.0006 | 0.0008 | 13 | +0.0013 | 5 |
+| Control (extra trees) | 50% | +0.0006 | 0.0016 | 12 | +0.0008 | 3 |
+
+| The bar, at the better share (50%) | Needed | Measured | Met |
+|---|---|---|---|
+| Gain in the folds | at least 0.003 | 0.0015 | No |
+| Gain against its standard error | at least 2 | 1.1 | No |
+| Held-out groups not below the blend | at least −0.001 | +0.0013 | Yes |
+| Gain above the control's | at least 0.001 | 0.0009 | No |
+
+The 25% share fails the first line as well, so the verdict does not depend on which share is tested.
+
+How to read it:
+
+- **The model is good, and adds almost nothing.** Alone it scores 0.6481 without any training on our side. Our four voters score 0.6388 to 0.6486 alone, and their blend 0.6491. Its ranking agrees with our blend's at a rank correlation of 0.95, so there is little new for the blend to gain from it.
+- **The gain is within noise.** Drawing the patients again 300 times gives a standard error of 0.0019, and the gain is above zero in 79% of the draws. Choosing the share on one half of the patients and scoring it on the other gives +0.0011.
+- **It matches the public report at the end, not at the start.** That report had 0.6459 for the model alone, 0.6462 for its nine models and 0.6509 for the half-and-half blend. Ours are 0.6481, 0.6491 and 0.6506. The folds differ, so this is a loose comparison. It looks as if every honest approach ends near 0.65 on registry patients, and our blend was already there.
+- **Other starting points, recorded and not part of the bar.** On the compact blend with trial columns the gain is +0.0010 to +0.0012. On the recipe, which is weak in our folds (0.6327), Kumo adds +0.0131 and the control +0.0120: anything near 0.645 lifts it.
+- **Its best showing is on the trial blend of versions 12 and 14, and it is still small.** The gain there is +0.0020 at a 25% share (standard error 0.0007) and +0.0030 at 50% (0.0018), against +0.0013 and +0.0006 for the control. That would be about 0.001 in the total score. These are registry patients ranked with trial columns, and such folds have not been able to rank trial models before (see "Reading version 7"). The public board could not read a change this small either.
+
+Two practical notes, in case the model is picked up again:
+
+- **Read the answer by label, never by position.** The answer has one column per class, labelled "0" and "1", and the order of the two changes from run to run. On a toy table the column labelled "1" was right in all ten runs; read by position, two runs of one question ranked our patients in opposite order (correlation −0.99). `exp37.py` keeps this probe.
+- **It would fit a submission.** Ranking 920 rows from all 1,146 training patients took 31 seconds and 1.6 GB of GPU memory.
+
 **The parts built for the plan (30 December).** All are in `src/pfs99/pipeline.py`, each written after a failing test. Versions 3 and 9 still give the same predictions as when they were submitted.
 
 | Part | What it does | Fixed numbers |
@@ -490,7 +531,7 @@ Rules for accepting a change:
 - **Trial half:** judge a change by our own tests first, then by place. Luck alone (one standard deviation) moves the total by 0.003 to 0.004 for models as alike as versions 2 and 3, and by 0.006 for a clearly different one such as boosted trees alone. Believe a gain of three times that, and treat twice that as a hint. Every extra try makes a lucky win more likely, so keep the number of tries small.
 - **Final two picks:** settled on 1 January 2027 as versions 14 and 12 (see "The final picks, settled on 1 January 2027"). The first rule, version 3 plus one clearly different model, was replaced when versions 8 and 9 showed that our folds and the board disagree on the registry half. Tick them by hand; otherwise Kaggle takes the two best public scores.
 
-**What is left to do.** State on 1 January 2027. Versions 14 and 15 are submitted and scored, the approved list of submissions is finished, and the two final picks are settled as versions 14 and 12.
+**What is left to do.** State on 1 January 2027. Versions 14 and 15 are submitted and scored, and the two final picks are settled as versions 14 and 12. The NVIDIA model was tested the same day and not kept, so the submissions approved for it (versions 16 to 20) were not used; any new submission needs a new yes.
 
 1. Tick versions 14 and 12 by hand on the submissions page before 18 March. The table under "The final picks, settled on 1 January 2027" says how to find them.
 2. Stop changing the model. Further changes need new information: a host answer on the open rules questions, or new columns.
