@@ -198,6 +198,8 @@ First confirm how day 0/1 is coded and that no table has rows after day 99.
 | Main | `cm_pct` | percentile rank of CMCOUNT **within study** | - | NaN | higher = worse, if constrained at all | Low as a raw count, medium as a rank | Low |
 | Main | ribociclib dose action | use as given (masked), strong shrinkage | - | own category | **none** | Medium | Low |
 
+**Not used, and not to be used (note added 1 January 2027).** The names and directions given above for `SCORE1` to `SCORE5` come from a public notebook's guess. The host has ruled that masked columns must not be given back a meaning, so our code treats the five scores as numbered scores with no direction, and no monotone constraint is set on them. The QS rows of the table are kept only as a record of what was read.
+
 Check the official data page for the direction of SCORE1 to SCORE5. One public notebook labels them global, functional and symptom (QS1) and breast symptoms and function (QS2). I did not see the host's own wording.
 
 ### 3.3 Summary-statistic rules
