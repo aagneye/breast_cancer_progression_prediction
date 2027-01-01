@@ -1,0 +1,96 @@
+=== T1. One pick. Rivals: N equal teams with own SD 1. Us: edge d, SD multiplier m. P(top 10) ===
+N=1000  cut-off = 2.33 s above the field
+edge d \ m      1       1.5      2       3     | normal shortcut 1-Phi((t-d)/m) for m=1 and m=2
+d=   -2        0.00%   0.20%    1.5%    7.4%   | 0.00% 1.5%
+d=   -1        0.04%    1.3%    4.8%   13.3%   | 0.04% 4.8%
+d= -0.5        0.24%    2.9%    7.7%   17.2%   | 0.24% 7.9%
+d=    0        0.97%    6.0%   12.1%   21.9%   | 1.0% 12.2%
+d=  0.5         3.4%   11.1%   17.9%   26.9%   | 3.4% 18.1%
+d=    1         9.1%   18.7%   25.2%   32.9%   | 9.2% 25.4%
+d=    2        36.6%   40.9%   43.3%   45.4%   | 37.2% 43.5%
+d=    3        74.4%   67.0%   63.1%   58.6%   | 75.0% 63.2%
+N=2000  cut-off = 2.58 s above the field
+edge d \ m      1       1.5      2       3     | normal shortcut 1-Phi((t-d)/m) for m=1 and m=2
+d=   -2        0.00%   0.12%    1.1%    6.3%   | 0.00% 1.1%
+d=   -1        0.02%   0.84%    3.7%   11.6%   | 0.02% 3.7%
+d= -0.5        0.11%    2.0%    6.2%   15.1%   | 0.10% 6.2%
+d=    0        0.52%    4.2%    9.8%   19.5%   | 0.50% 9.9%
+d=  0.5         1.9%    8.3%   14.8%   24.2%   | 1.9% 15.0%
+d=    1         5.7%   14.6%   21.4%   29.8%   | 5.8% 21.5%
+d=    2        27.8%   34.8%   38.4%   42.2%   | 28.2% 38.7%
+d=    3        65.9%   60.7%   58.2%   55.4%   | 66.4% 58.4%
+N=5300  cut-off = 2.90 s above the field
+edge d \ m      1       1.5      2       3     | normal shortcut 1-Phi((t-d)/m) for m=1 and m=2
+d=   -2        0.00%   0.06%   0.69%    5.1%   | 0.00% 0.72%
+d=   -1        0.00%   0.47%    2.5%    9.6%   | 0.00% 2.6%
+d= -0.5        0.03%    1.2%    4.4%   12.8%   | 0.03% 4.5%
+d=    0        0.19%    2.6%    7.4%   16.6%   | 0.19% 7.4%
+d=  0.5        0.81%    5.5%   11.4%   21.0%   | 0.83% 11.5%
+d=    1         2.9%   10.1%   17.0%   26.3%   | 2.9% 17.2%
+d=    2        18.2%   27.3%   32.6%   38.1%   | 18.5% 32.7%
+d=    3        53.5%   52.3%   51.7%   51.2%   | 54.1% 52.1%
+
+=== T2. Two picks, the better one counts. N=2000 equal rivals. P(top 10) ===
+   0.55%  two near-copies, ordinary (d=0,m=1), r=0.99
+   0.77%  two ordinary, r=0.9
+   10.9%  two bold (d=0,m=2), r=0.99
+   13.0%  two bold (d=0,m=2), r=0.9
+   16.5%  two bold (d=0,m=2), r=0.5
+   18.6%  two bold (d=0,m=2), r=0
+   19.5%  two bold (d=0,m=2), r=-0.5
+   19.6%  two bold (d=0,m=2), r=-0.9
+   10.2%  ordinary (d=0,m=1) + bold (d=0,m=2), r=0
+    4.1%  ordinary (d=0,m=1) + bold with cost (d=-1,m=2), r=0
+    7.2%  two bold with cost (d=-1,m=2), r=0
+    6.5%  two bold with cost (d=-1,m=2), r=0.5
+   12.1%  two very bold with cost (d=-2,m=3), r=0
+    8.3%  two half-bold (d=0,m=1.5), r=0
+    7.6%  two half-bold (d=0,m=1.5), r=0.5
+    4.0%  two half-bold with cost (d=-0.5,m=1.5), r=0
+    1.7%  two half-bold with cost (d=-1,m=1.5), r=0
+    2.1%  edge +0.5: near-copies (d=0.5,m=1), r=0.99
+   14.7%  edge +0.5: two half-bold (d=0.5,m=1.5), r=0.3
+   27.5%  edge +0.5: two bold (d=0.5,m=2), r=0
+    6.3%  edge +1: near-copies (d=1,m=1), r=0.99
+   38.3%  edge +1: two bold (d=1,m=2), r=0
+   29.7%  edge +2: near-copies (d=2,m=1), r=0.99
+   47.8%  edge +2: two ordinary (d=2,m=1), r=0
+   62.0%  edge +2: two bold (d=2,m=2), r=0
+   67.7%  edge +3: near-copies (d=3,m=1), r=0.99
+   81.0%  edge +3: two ordinary (d=3,m=1), r=0.5
+   88.1%  edge +3: two ordinary (d=3,m=1), r=0
+   82.3%  edge +3: two bold (d=3,m=2), r=0
+   92.8%  edge +4: near-copies (d=4,m=1), r=0.99
+   94.2%  edge +4: two bold (d=4,m=2), r=0
+   98.6%  edge +4: two cautious (d=4,m=0.7), r=0.9
+
+=== T3. Other kinds of rival. P(top 10) ===
+A: 2000 equal rivals (sd 1)
+   cut-off 2.58 s; expected top-10 places by group:  equal 10.0
+   1 pick d=0 m=1: 0.47% | 1 pick d=0 m=2: 9.9% | 1 pick d=-1 m=2: 3.7% | 2 picks d=0 m=2 r=0: 18.7% | 2 picks d=-1 m=2 r=0: 7.1% | 2 picks d=-1 m=3 r=0: 21.7% | 1 pick d=+2 m=1: 27.9% | 2 picks d=+2 m=2 r=0: 62.0% |
+B: 2000 near the ceiling with a skill spread of 0.5 (sd 1.12) + 3300 weaker (mu -2, sd 1.2)
+   cut-off 2.88 s; expected top-10 places by group:  near-ceiling 9.9  weaker 0.1
+   1 pick d=0 m=1: 0.19% | 1 pick d=0 m=2: 7.6% | 1 pick d=-1 m=2: 2.6% | 2 picks d=0 m=2 r=0: 14.1% | 2 picks d=-1 m=2 r=0: 5.1% | 2 picks d=-1 m=3 r=0: 18.5% | 1 pick d=+2 m=1: 18.7% | 2 picks d=+2 m=2 r=0: 54.7% |
+C: B + 100 bold rivals (mu -0.5, sd 2)
+   cut-off 3.06 s; expected top-10 places by group:  near-ceiling 6.2  weaker 0.0  bold 3.8
+   1 pick d=0 m=1: 0.13% | 1 pick d=0 m=2: 6.2% | 1 pick d=-1 m=2: 2.0% | 2 picks d=0 m=2 r=0: 12.0% | 2 picks d=-1 m=2 r=0: 4.1% | 2 picks d=-1 m=3 r=0: 16.7% | 1 pick d=+2 m=1: 14.3% | 2 picks d=+2 m=2 r=0: 50.0% |
+D: C + 30 truly better rivals (mu +2, sd 1)
+   cut-off 3.24 s; expected top-10 places by group:  near-ceiling 3.7  weaker 0.0  bold 3.1  better 3.2
+   1 pick d=0 m=1: 0.06% | 1 pick d=0 m=2: 5.1% | 1 pick d=-1 m=2: 1.6% | 2 picks d=0 m=2 r=0: 10.0% | 2 picks d=-1 m=2 r=0: 3.3% | 2 picks d=-1 m=3 r=0: 14.9% | 1 pick d=+2 m=1: 10.4% | 2 picks d=+2 m=2 r=0: 45.9% |
+E: D with 300 bold rivals
+   cut-off 3.53 s; expected top-10 places by group:  near-ceiling 1.6  weaker 0.0  bold 6.5  better 1.9
+   1 pick d=0 m=1: 0.02% | 1 pick d=0 m=2: 3.7% | 1 pick d=-1 m=2: 1.2% | 2 picks d=0 m=2 r=0: 7.4% | 2 picks d=-1 m=2 r=0: 2.3% | 2 picks d=-1 m=3 r=0: 12.6% | 1 pick d=+2 m=1: 6.1% | 2 picks d=+2 m=2 r=0: 38.7% |
+
+=== T4. Rivals in clusters of near-copies: 40 clusters x 100 teams (cluster shock sd 1, member noise sd w) + 1300 independents (sd 1). P(top 10) ===
+member noise w=0.1:  independent m=1: 0.59% | independent m=2: 10.0% | independent m=2, d=-1: 3.8% | member of one cluster: 0.06%
+member noise w=0.3:  independent m=1: 0.42% | independent m=2: 8.7% | independent m=2, d=-1: 3.2% | member of one cluster: 0.12%
+reference, 5300 independent rivals: m=1 0.18% | m=2 7.3%
+
+=== T5. The target decides the sign. N=2000 equal rivals, one pick. P(top k) ===
+k=   1  m=0.5: 0.00% | m=1: 0.05% | m=2: 4.6% | m=2 with cost d=-1: 1.5%
+k=  10  m=0.5: 0.00% | m=1: 0.48% | m=2: 9.9% | m=2 with cost d=-1: 3.6%
+k=  50  m=0.5: 0.00% | m=1: 2.5% | m=2: 16.3% | m=2 with cost d=-1: 7.0%
+k= 200  m=0.5: 0.55% | m=1: 10.0% | m=2: 26.2% | m=2 with cost d=-1: 12.8%
+k= 500  m=0.5: 8.9% | m=1: 25.0% | m=2: 36.8% | m=2 with cost d=-1: 20.1%
+k=1000  m=0.5: 50.1% | m=1: 50.0% | m=2: 49.6% | m=2 with cost d=-1: 30.8%
+k=1500  m=0.5: 91.2% | m=1: 74.8% | m=2: 63.2% | m=2 with cost d=-1: 43.7%
