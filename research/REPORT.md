@@ -379,6 +379,56 @@ Several rows on that page show 0.70 or 0.71, so go by the description, not by th
 - **Version 15 is the reserve.** The plan named it the evidence-only pick. Its trial half is the compact blend, which scored 0.006 lower than the half-and-half blend on the board, and its small lift now has version 13 against it.
 - **If we tick nothing, Kaggle takes our two best public scores.** Today those are versions 12 and 9 or 11, which share the registry half and so cover only one reading.
 
+**What a top-10 finish would take: being different, not being slightly better (1 January).** The goal set on 1 January is a place in the top 10 of about 5,300 teams. Two measurements on our own data and one simulation say what that needs.
+
+*1. How far luck separates two honest models* (`exp39.py`). From cached out-of-fold predictions, 373 training patients were drawn 300 times per seed, the size of the registry half of the final ranking. Each model was scored against the compact blend on the same draw.
+
+| Model, against the compact blend | Rank correlation | Mean difference | Spread (SD) of the difference on 373 patients |
+|---|---|---|---|
+| A quarter recipe (registry half of version 14) | 0.99 | 0.000 | 0.003 |
+| Compact blend with 50% Kumo | 0.99 | +0.002 | 0.003 |
+| Half recipe | 0.96 | −0.003 | 0.006 |
+| Kumo alone | 0.95 | −0.001 | 0.006 |
+| All-columns blend (version 5) | 0.91 | −0.010 | 0.008 |
+| Recipe (registry half of version 12) | 0.84 | −0.016 | 0.010 |
+
+The spread follows one rule: about 0.026 × √(1 − rank correlation), or 0.032 once corrected for drawing 373 out of only 1,146. A single score on 373 patients has a spread of 0.016. Carried over to the whole score (373 registry and about 225 trial patients, half each; the trial part is assumed to follow the same rule), an entry that agrees with the field's typical model at 0.95 ends within about ±0.006 of it, at 0.80 within ±0.012, at 0.60 within ±0.017.
+
+*2. What that means for the top 10* (`research/sims/top_k_chance.py`, no competition data). Every entry's final score is "the typical honest score plus its own deviation". The luck of the final patients moves everyone together, so only the deviations decide the order. The field below is an assumption: 3,000 teams with alike models, 1,600 with looser ones that cost them 0.004 on average, and 350 leaderboard readers who lose 0.04. Three other fields gave the same pattern.
+
+| Our two final picks | Chance of top 10 | Top 100 | Top 500 |
+|---|---|---|---|
+| Two picks like everyone's | 0.00% | 0.4% | 8% |
+| The same, with the model improved by 0.003 | 0.01% | 1.8% | 19% |
+| One alike, one different (agreement 0.80, costs 0.003) | 0.7% | 5% | 21% |
+| Two different ones (agreement 0.80, cost 0.003 each) | 1.4% | 10% | 28% |
+| Two very different ones (agreement 0.60, cost 0.008 each) | 4% | 14% | 28% |
+| Two very different ones that cost nothing | 12% | 30% | 50% |
+
+Across the four fields the last row ranges from 7% to 21% and the first from 0.00% to 0.04%. In this field the tenth place lies about 0.026 above the typical honest score.
+
+- **A slightly better model does not reach the top 10.** A gain of 0.003, twice what the NVIDIA model offered, leaves the chance at about 1 in 10,000.
+- **Only picks that differ from the field have a measurable chance,** and the chance depends on how little the difference costs. They also make a poor finish more likely. That is the price.
+- **The better of two picks counts, so two different picks are worth more than two alike ones.** If both are equally good, the gain is about 0.4 times the spread of their difference.
+
+| Pair of our existing submissions | Agreement, registry half | Agreement, trial half | Gain from "better of two" if equally good |
+|---|---|---|---|
+| Versions 12 and 14 (the settled picks) | 0.91 | 1.00 | +0.002 |
+| Versions 9 or 11 and 15 | 0.91 | 0.83 | +0.004 |
+| Versions 3 and 9 or 11 (compact in both halves, recipe in both halves) | 0.84 | 0.83 | +0.004 |
+
+The trial-half agreement is measured on registry patients, the only ones with outcomes. This table alone is not a reason to change the picks: the pairs are not equally good in our folds, where the recipe is 0.016 behind on registry patients. It shows what the choice is worth.
+
+*3. No single column is left* (`exp40.py`). Earlier tests added whole groups of columns and lost. A group can hide one good column, so every one of the 627 columns was screened on its own against what the compact blend leaves unexplained, 692 tests with "value missing" included. The host has said that some strong clinical signals are in the data under masked names (topic 769664), which made this worth a direct look.
+
+| | |
+|---|---|
+| Largest signal found (|z|) | 2.63 |
+| Largest signal expected by chance alone, median and 95% line | 2.95 and 3.72 |
+| Tests with |z| above 2: found, and expected by chance | 25 and 31.5 |
+
+Nothing stands out, in the questionnaire scores (largest 1.3) or anywhere else. Whatever the masked columns hold, on registry patients it adds nothing that our blend does not already use.
+
 **The NVIDIA Kumo Tabular test (1 January): not kept, nothing submitted.** The plan of 1 January was to add NVIDIA's pretrained table model as a fifth voter if it passed a bar fixed beforehand. It did not pass, so versions 16 to 20 were not built or submitted, and the final picks stay versions 14 and 12.
 
 What was done:
