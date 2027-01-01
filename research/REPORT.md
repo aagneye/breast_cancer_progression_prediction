@@ -407,6 +407,24 @@ The checks on our data, on the usual 20 folds and 7 held-out groups:
 - **Weight loss and a faster resting heart rate do point the way the literature says,** towards earlier progression (z of about 1.8 to 1.9 against what the blend leaves unexplained). The effect is real but too small to move the ranking.
 - **The timing of earlier treatment could only be built for any drug.** The published "endocrine resistance" category needs the drug class, and that column is a numbered code we may not decode.
 
+**Neural networks and learning more per patient (1 January, evening): still nothing over the bar.** Small neural networks were the one model family never tried here. A participant had reported 0.654 to 0.656 in cross-validation for one (topic 775524). Two more ideas aimed at getting more out of the same patients, because the learning curve still rises. The bar was the usual one, committed before each run: +0.003 on the 20 folds, 2 standard errors, held-out groups not worse. The compact blend scores 0.6491.
+
+| Idea (`exp43.py`, `exp44.py`) | Alone | Change in the blend (standard error) | Folds won | Held-out groups | Kept |
+|---|---|---|---|---|---|
+| Straight line plus a small network, Cox loss | 0.6394 | −0.0011 (0.0006) | 7 of 20 | −0.0022 | No |
+| Network trained on patient pairs | 0.6437 | −0.0002 (0.0004) | 8 of 20 | −0.0012 | No |
+| Eight networks that share most weights | 0.6408 | −0.0003 (0.0004) | 10 of 20 | −0.0007 | No |
+| The three networks averaged | 0.6438 | −0.0006 (0.0005) | 7 of 20 | −0.0012 | No |
+| One linear model for six versions of the outcome, as a fifth voter | 0.6456 | +0.0003 (0.0003) | 11 of 20 | +0.0001 | No |
+| The same in place of ridge Cox (0.6405 alone) | | +0.0013 (0.0008) | 11 of 20 | +0.0018 | No |
+| All four rankers refitted without the 5% of patients the blend explains worst | | −0.0020 (0.0022) | 8 of 20 | −0.0114 | No |
+| All small gains stacked: that linear model, pair ranker, RMST, boosted trees, networks and NVIDIA Kumo, equal votes | | +0.0016 (0.0008) | 13 of 20 | +0.0021 | No |
+
+- **Networks rank like our blend, only a little worse.** Their agreement with it is 0.95 to 0.96, so they bring no second opinion. A fourth network on the recipe's columns reached only 0.62 in the pilot and was left out. They do best after 50 to 75 training steps; longer training overfits.
+- **The stacked blend is probably a little better, and we cannot prove it.** With patients redrawn 300 times, its gain is +0.0013 with a standard error of 0.0012, above zero in 86% of the draws. It agrees with the compact blend at 0.995. On the whole score it would be worth about +0.001, too little to show on the public board.
+- **Our folds cannot resolve gains much below 0.003.** With 606 progressions, luck in which patients we have is about as large as the gains still on offer.
+- **How the pilot was handled.** The first network pilot picked the shortest training it was offered, so the range was widened. The blend run that had started with the old settings was stopped before it printed any result.
+
 **What a top-10 finish would take: being different, not being slightly better (1 January).** The goal set on 1 January is a place in the top 10 of about 5,300 teams. Two measurements on our own data and one simulation say what that needs.
 
 *1. How far luck separates two honest models* (`exp39.py`). From cached out-of-fold predictions, 373 training patients were drawn 300 times per seed, the size of the registry half of the final ranking. Each model was scored against the compact blend on the same draw.
@@ -633,7 +651,7 @@ Rules for accepting a change:
 **What is left to do.** State on 1 January 2027, after the second literature round. Our best public score is still 0.71 (version 12). Nothing was submitted after version 15: the NVIDIA model and six further feature ideas were tested and not kept. Any new submission needs a new yes.
 
 1. **Shortly before 18 March: decide the two final picks and tick them by hand on the submissions page.** There is no need to do this earlier, because a better model may come first. As they stand they are versions 14 and 12. "Which two of our submissions to pick" above shows an alternative, versions 8 and 15, and what each pair insures against. If nothing is ticked, Kaggle takes our two best public scores, version 12 and version 9 or 11 (the last two show the same score), which is expected to be the worst of the choices.
-2. **Keep searching for a better model, with ideas not tried before.** About 190 tests have not passed the bar, so repeating them is wasted time. The most promising direction is methods that learn more from each patient, because the learning curve still rises.
+2. **Keep searching for a better model, with ideas not tried before.** About 200 tests have not passed the bar, so repeating them is wasted time. Neural networks, a multi-target linear model and a refit without the worst-explained patients were tried on the evening of 1 January and did not pass either. The best candidate on the shelf is the stack of all small gains (+0.0016, not proven).
 3. **Follow what the host decides** about leaderboard reading and about outside patient data. Either ruling could change the plan.
 
 ## Open questions only a person can settle
