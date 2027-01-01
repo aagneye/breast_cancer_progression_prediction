@@ -2,8 +2,9 @@
 and 4). Our learning curve (exp28.py) still rises by 0.014 per doubling of patients, so steadier fits could help.
 
   multi   one linear model fitted to six versions of the outcome at once, so the kept columns do not depend on one
-          noisy target: RMST pseudo-values at 1, 2 and 3 years, survival at the patient's day, minus the cumulative
-          hazard at the patient's day, and the martingale residual of an empty Cox model with censored rows halved.
+          noisy target: RMST pseudo-values at 1, 2 and 3 years, survival at the patient's day, one minus the
+          cumulative hazard at that day, and the martingale residual of an empty Cox model; the last three halved for
+          patients without an event.
           Patients without an event get weight 0.5. Penalty chosen by 5-fold error inside the training part.
   trim    all four rankers refitted without the 5% of training patients that the blend explains worst (largest
           deviance residual from inner out-of-fold scores). Registry dates can be wrong.
@@ -43,13 +44,13 @@ def targets(t, e):
         full = rmst(t, e, 99 + h); Y.append([n * full - (n - 1) * rmst(np.delete(t, i), np.delete(e, i), 99 + h) for i in range(n)])
     days, S, H = curves(t, e); i = np.searchsorted(days, t, side="right") - 1
     s, h = np.where(i >= 0, S[i], 1.), np.where(i >= 0, H[i], 0.)
-    Y += [-s * np.where(e == 1, 1, .5), -h, -(e - h) * np.where(e == 1, 1, .5)]
+    half = np.where(e == 1, 1, .5); Y += [-s * half, -(1 - h) * half, -(e - h) * half]
     Y = np.array(Y).T; return (Y - Y.mean(0)) / Y.std(0)                # every column: higher means later progression
 
 
 def multi(X, t, e, new):
     Y, w = targets(t, e), np.sqrt(np.where(e == 1, 1, .5))[:, None]; mx, my = np.average(X, axis=0, weights=w[:, 0] ** 2), np.average(Y, axis=0, weights=w[:, 0] ** 2)
-    m = MultiTaskElasticNetCV(l1_ratio=.3, n_alphas=25, cv=5, fit_intercept=False, max_iter=3000).fit((X - mx) * w, (Y - my) * w)
+    m = MultiTaskElasticNetCV(l1_ratio=.3, alphas=25, cv=5, fit_intercept=False, max_iter=3000).fit((X - mx) * w, (Y - my) * w)
     return -((new - mx) @ m.coef_.T).mean(1)
 
 
